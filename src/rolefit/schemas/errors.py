@@ -1,11 +1,16 @@
 from pydantic import BaseModel, Field
 
 ERROR_EXAMPLES = {
+    401: "Sign in to continue.",
+    403: "Only administrators can do this.",
+    404: "This job does not exist or is not available.",
+    409: "An account with this email already exists.",
     413: "The PDF is larger than the 5 MB limit.",
     415: "The uploaded file is not a PDF.",
     422: "The resume does not contain any readable text.",
     429: "Too many requests. Wait a moment and try again.",
     500: "Something went wrong. Try again.",
+    503: "Accounts are not available on this server.",
 }
 
 

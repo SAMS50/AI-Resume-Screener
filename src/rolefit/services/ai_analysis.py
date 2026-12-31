@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 from typing import Literal
 
 from pydantic import ValidationError
+from sqlalchemy.exc import SQLAlchemyError
 
 from rolefit.core.logging import LOGGER_NAME
 from rolefit.llm.privacy import find_name_terms, remove_personal_details
@@ -24,7 +25,14 @@ PASSAGE_COUNT = 5
 MAX_JOB_LENGTH = 6_000
 
 FallbackReason = (
-    Literal["unavailable", "daily_limit", "no_evidence", "unsafe_input", "unsupported"]
+    Literal[
+        "unavailable",
+        "sign_in_required",
+        "daily_limit",
+        "no_evidence",
+        "unsafe_input",
+        "unsupported",
+    ]
     | FailureReason
 )
 
@@ -82,8 +90,7 @@ class AIAnalyzer:
             raise AnalysisUnavailableError("unsafe_input")
         passages = _select_passages(resume_text, job_description)
 
-        if not self.usage.reserve():
-            raise AnalysisUnavailableError("daily_limit")
+        self._reserve_usage()
         request = build_request(passages, job, result)
         try:
             output = generate_with_retry(self.provider, request, self.retry_policy)
@@ -117,6 +124,15 @@ class AIAnalyzer:
         if not analysis.strengths and not analysis.unmet_requirements:
             raise AnalysisUnavailableError("unsupported")
         return analysis
+
+    def _reserve_usage(self) -> None:
+        try:
+            is_allowed = self.usage.reserve()
+        except SQLAlchemyError:
+            # Without a working limit, no paid call is made.
+            raise AnalysisUnavailableError("unavailable") from None
+        if not is_allowed:
+            raise AnalysisUnavailableError("daily_limit")
 
 
 def _select_passages(resume_text: str, job_description: str) -> list[str]:

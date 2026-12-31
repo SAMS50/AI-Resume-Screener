@@ -1,6 +1,7 @@
-from typing import Literal
+from datetime import timedelta
+from typing import Literal, Self
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -13,6 +14,13 @@ class Settings(BaseSettings):
     # header, because clients can send any value they like.
     trusted_proxy_hops: int = Field(default=0, ge=0)
 
+    # Accounts are off without a database.
+    database_url: SecretStr = SecretStr("")
+    jwt_secret: SecretStr = SecretStr("")
+    session_minutes: int = Field(default=60, ge=5, le=24 * 60)
+    # Turn off only for local use over plain HTTP.
+    cookie_secure: bool = True
+
     ai_analysis_enabled: bool = False
     ai_daily_limit: int = Field(default=20, ge=0)
     gemini_api_key: SecretStr = SecretStr("")
@@ -20,6 +28,20 @@ class Settings(BaseSettings):
     # An API key does not reveal its billing status. Without billing, Google may use
     # submitted text to improve its products and have people read it.
     gemini_billing_confirmed: bool = False
+
+    @model_validator(mode="after")
+    def require_jwt_secret(self) -> Self:
+        if self.has_accounts and len(self.jwt_secret.get_secret_value()) < 32:
+            raise ValueError("JWT_SECRET must have at least 32 characters.")
+        return self
+
+    @property
+    def has_accounts(self) -> bool:
+        return bool(self.database_url.get_secret_value())
+
+    @property
+    def session_lifetime(self) -> timedelta:
+        return timedelta(minutes=self.session_minutes)
 
     @property
     def can_use_gemini(self) -> bool:

@@ -5,7 +5,8 @@ from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
-from rolefit.dependencies.ai import AvailableAIAnalyzer
+from rolefit.dependencies.ai import CurrentAIAccess
+from rolefit.dependencies.auth import SessionCookie
 from rolefit.example import SAMPLE_JOB, SAMPLE_RESUME, build_example
 from rolefit.services.scoring import SKILL_WEIGHT, TEXT_WEIGHT
 
@@ -42,16 +43,22 @@ def how_it_works_page(request: Request) -> HTMLResponse:
 
 
 @router.get("/screen")
-def screening_page(request: Request, ai_analyzer: AvailableAIAnalyzer) -> HTMLResponse:
+def screening_page(
+    request: Request, ai_access: CurrentAIAccess, cookie: SessionCookie
+) -> HTMLResponse:
+    accounts, analyzer = request.app.state.accounts, ai_access.analyzer
+    token = accounts.tokens.read(cookie) if accounts and analyzer and cookie else None
     page_data = {
         "sample": {"resume": SAMPLE_RESUME, "job": SAMPLE_JOB},
         "weights": {"skills": 100 * SKILL_WEIGHT, "text": 100 * TEXT_WEIGHT},
+        "csrf_token": accounts.tokens.csrf_token(token.token_id) if token else None,
     }
     context = {
         "page_data": page_data,
-        "ai_provider": ai_analyzer.provider.name if ai_analyzer else None,
+        "ai_provider": analyzer.provider.name if analyzer else None,
     }
-    return templates.TemplateResponse(request, "screen.html", context)
+    headers = {"Cache-Control": "no-store"} if token else None
+    return templates.TemplateResponse(request, "screen.html", context, headers=headers)
 
 
 @router.get("/about")
