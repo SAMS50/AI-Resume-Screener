@@ -5,7 +5,7 @@
 {% block content %}
 <div class="container workspace">
   <h1>Screening workspace</h1>
-  <p class="intro">Compare a resume with a job description to see which skills match and which were not detected.</p>
+  <p class="intro">Add a resume and a job description to see what matches and what was not detected.</p>
 
   <div class="workspace-columns">
     <form id="screening-form" novalidate>
@@ -22,6 +22,7 @@
           <textarea id="resume-text" aria-labelledby="resume-heading" maxlength="50000" placeholder="Paste the resume here"></textarea>
           <label id="drop-zone" class="drop-zone" hidden>
             <input type="file" id="resume-file" class="visually-hidden" aria-label="Resume PDF" aria-describedby="file-name file-hint" accept=".pdf,application/pdf">
+            <svg class="upload-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5M7.5 9.5L12 5l4.5 4.5M4 16v3.5h16V16"/></svg>
             <span id="file-name" class="file-name" aria-live="polite"></span>
             <span id="file-prompt"></span>
             <span id="file-hint" class="hint">Text-based PDF, up to 5 MB. Scanned resumes are not supported.</span>
@@ -38,7 +39,7 @@
       </div>
 
       <div class="actions">
-        <button type="submit" id="analyze-button">Analyze</button>
+        <button type="submit" id="analyze-button">Analyze resume</button>
         <button type="button" id="sample-button" class="secondary">Use sample</button>
         <button type="reset" class="secondary">Clear</button>
         <span id="loading" role="status"></span>
@@ -46,17 +47,21 @@
       <p id="error" class="error" role="alert" hidden></p>
     </form>
 
-    <section id="results-placeholder" class="card placeholder">
-      <h2>Results appear here</h2>
-      <p>Add a resume and a job description, then select Analyze. To see an example first, select Use sample.</p>
+    <section id="results-placeholder" class="placeholder">
+      <svg viewBox="0 0 180 120" aria-hidden="true">
+        <circle cx="66" cy="60" r="46"/>
+        <circle cx="114" cy="60" r="46"/>
+      </svg>
+      <h2 id="placeholder-title">Your result will appear here</h2>
+      <p>New to RoleFit? Select <strong>Use sample</strong> to load an example.</p>
     </section>
 
-    <section id="results" class="card" aria-labelledby="results-heading" tabindex="-1" hidden>
-      <div class="overview">
+    <section id="results" class="result" aria-labelledby="results-heading" tabindex="-1" hidden>
+      <div class="result-head">
         <div class="score">
           <svg viewBox="0 0 120 120" aria-hidden="true">
-            <circle class="score-track" cx="60" cy="60" r="52"></circle>
-            <circle id="score-ring" class="score-ring" cx="60" cy="60" r="52" pathLength="100"></circle>
+            <circle class="score-track" cx="60" cy="60" r="53"></circle>
+            <circle id="score-ring" class="score-ring" cx="60" cy="60" r="53" pathLength="100"></circle>
           </svg>
           <p><span id="score-value" class="score-value"></span> match</p>
         </div>
@@ -66,26 +71,29 @@
         </div>
       </div>
 
-      <div class="skills">
-        <div>
-          <h3>Matched skills <span id="matched-count" class="count"></span></h3>
-          <ul id="matched-skills" class="tags matched"></ul>
+      <div class="result-body">
+        <div class="skills">
+          <div>
+            <h3>Matched skills <span id="matched-count" class="count"></span></h3>
+            <ul id="matched-skills" class="tags matched"></ul>
+          </div>
+          <div>
+            <h3>Not detected in resume <span id="missing-count" class="count"></span></h3>
+            <ul id="missing-skills" class="tags missing"></ul>
+          </div>
         </div>
-        <div>
-          <h3>Not detected in resume <span id="missing-count" class="count"></span></h3>
-          <ul id="missing-skills" class="tags missing"></ul>
-        </div>
-      </div>
 
-      <h3>Score breakdown</h3>
-      <table>
-        <thead>
-          <tr><th scope="col">Component</th><th scope="col">Value</th><th scope="col">Weight</th><th scope="col">Points</th></tr>
-        </thead>
-        <tbody id="breakdown"></tbody>
-      </table>
-      <p id="mode-note" class="hint"></p>
-      <p class="hint">A relevance estimate, not a hiring decision. <a href="/about">How scoring works</a></p>
+        <h3>Score breakdown</h3>
+        <div id="points-bar" class="points-bar" aria-hidden="true"></div>
+        <table>
+          <thead>
+            <tr><th scope="col">Component</th><th scope="col">Value</th><th scope="col">Weight</th><th scope="col">Points</th></tr>
+          </thead>
+          <tbody id="breakdown"></tbody>
+        </table>
+        <p id="mode-note" class="hint"></p>
+        <p class="hint">A relevance estimate, not a hiring decision. <a href="/about">How scoring works</a></p>
+      </div>
     </section>
   </div>
 </div>

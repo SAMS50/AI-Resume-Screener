@@ -46,7 +46,6 @@
 }
 
 .hero h1 {
-  color: var(--forest);
   font-size: clamp(2.5rem, min(4.7vw, 9.5vh), 4.75rem);
   letter-spacing: -0.035em;
   line-height: 1.02;
@@ -101,33 +100,12 @@
   top: 5em;
   right: 0;
   width: 21em;
-  overflow: hidden;
-  border-radius: 16px;
-  background: var(--white);
-}
-
-.result-head {
-  display: flex;
-  align-items: center;
-  gap: 1.1em;
-  padding: 1.3em;
-  background: var(--forest);
-  color: var(--sage);
 }
 
 .result-head p {
   font-size: 0.875em;
 }
 
-.result .score-track {
-  stroke: #315a4c;
-}
-
-.result .score-ring {
-  stroke: var(--sage);
-}
-
-.result .score-value,
 .stage .result-title {
   color: var(--white);
 }
@@ -137,10 +115,6 @@
   font-family: var(--display);
   font-size: 1.45em;
   line-height: 1.1;
-}
-
-.result-body {
-  padding: 1.1em 1.3em 1.5em;
 }
 
 .stage .label {

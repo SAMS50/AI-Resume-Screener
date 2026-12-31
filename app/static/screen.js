@@ -14,6 +14,7 @@ const loading = document.getElementById("loading");
 const errorMessage = document.getElementById("error");
 const results = document.getElementById("results");
 const placeholder = document.getElementById("results-placeholder");
+const placeholderTitle = document.getElementById("placeholder-title");
 
 let currentRequest = null;
 
@@ -68,6 +69,11 @@ function showResults(isVisible) {
 
 function setLoading(isLoading) {
   analyzeButton.disabled = isLoading;
+  analyzeButton.classList.toggle("loading", isLoading);
+  placeholder.classList.toggle("loading", isLoading);
+  placeholderTitle.textContent = isLoading
+    ? "Comparing the two texts"
+    : "Your result will appear here";
   loading.textContent = isLoading ? "Analyzing..." : "";
 }
 
@@ -115,9 +121,11 @@ async function requestAnalysis(signal) {
 }
 
 function renderSkills(listId, skills, emptyText) {
-  const items = (skills.length ? skills : [emptyText]).map((text) => {
+  const items = (skills.length ? skills : [emptyText]).map((text, index) => {
     const item = document.createElement("li");
     item.textContent = text;
+    // Staggers the entrance animation of the tags.
+    item.style.setProperty("--i", index);
     item.classList.toggle("none", skills.length === 0);
     return item;
   });
@@ -148,6 +156,13 @@ function renderBreakdown(result) {
   });
   document.getElementById("breakdown").replaceChildren(...rows);
 
+  const segments = components.map(([, value, weight]) => {
+    const segment = document.createElement("div");
+    segment.style.width = `${value * weight}%`;
+    return segment;
+  });
+  document.getElementById("points-bar").replaceChildren(...segments);
+
   const jobSkillCount = result.matched_skills.length + result.missing_skills.length;
   document.getElementById("mode-note").textContent = isHybrid
     ? `Skill coverage: ${result.matched_skills.length} of ${jobSkillCount} job skills detected. Text similarity compares the wording of both documents.`
@@ -168,7 +183,11 @@ function renderResult(result) {
   document.getElementById("missing-count").textContent = isHybrid ? result.missing_skills.length : "";
   renderBreakdown(result);
   showResults(true);
-  results.focus();
+  results.focus({ preventScroll: true });
+  // On small screens the result is rendered below the form.
+  if (results.getBoundingClientRect().top > window.innerHeight / 2) {
+    results.scrollIntoView();
+  }
 }
 
 form.addEventListener("submit", async (event) => {
