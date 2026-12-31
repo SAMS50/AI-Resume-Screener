@@ -1,6 +1,6 @@
 const MAX_PDF_BYTES = 5 * 1024 * 1024;
 
-const sample = JSON.parse(document.getElementById("sample-data").textContent);
+const { sample, weights } = JSON.parse(document.getElementById("page-data").textContent);
 
 const form = document.getElementById("screening-form");
 const resumeText = document.getElementById("resume-text");
@@ -136,8 +136,8 @@ function renderBreakdown(result) {
   const isHybrid = result.scoring_mode === "hybrid";
   const components = isHybrid
     ? [
-        ["Skill coverage", result.skill_coverage, 75],
-        ["Text similarity", result.text_similarity, 25],
+        ["Skill coverage", result.skill_coverage, weights.skills],
+        ["Text similarity", result.text_similarity, weights.text],
       ]
     : [["Text similarity", result.text_similarity, 100]];
 

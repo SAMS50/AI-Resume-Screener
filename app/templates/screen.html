@@ -97,6 +97,6 @@
 {% endblock %}
 
 {% block scripts %}
-<script id="sample-data" type="application/json">{{ sample|tojson }}</script>
+<script id="page-data" type="application/json">{{ page_data|tojson }}</script>
 <script src="{{ asset('screen.js') }}"></script>
 {% endblock %}

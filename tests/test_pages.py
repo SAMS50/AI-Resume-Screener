@@ -1,11 +1,14 @@
+import json
+import re
 from html.parser import HTMLParser
 from urllib.parse import urldefrag
 
 import pytest
 from fastapi.testclient import TestClient
 
-from app.main import app
 from app.example import SAMPLE_JOB, SAMPLE_RESUME
+from app.main import app
+from app.services.scoring import SKILL_WEIGHT, TEXT_WEIGHT
 
 PAGES = ("/", "/features", "/how-it-works", "/screen", "/about")
 
@@ -64,6 +67,16 @@ def test_published_example_matches_the_api_result(path):
     assert str(result["match_score"]) in page
     for skill in result["matched_skills"] + result["missing_skills"]:
         assert f">{skill}</li>" in page
+
+
+def test_workspace_breakdown_uses_the_scoring_weights():
+    page = client.get("/screen").text
+    data = re.search(r'<script id="page-data"[^>]*>(.*?)</script>', page, re.S)
+
+    assert json.loads(data.group(1))["weights"] == {
+        "skills": 100 * SKILL_WEIGHT,
+        "text": 100 * TEXT_WEIGHT,
+    }
 
 
 def test_api_documentation_stays_available():
