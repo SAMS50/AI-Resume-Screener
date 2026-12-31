@@ -40,7 +40,8 @@ def base_url() -> Iterator[str]:
     port = _free_port()
     server = subprocess.Popen(
         [sys.executable, "-m", "uvicorn", "rolefit.main:app"]
-        + ["--app-dir", "src", "--port", str(port), "--log-level", "warning"]
+        + ["--app-dir", "src", "--port", str(port), "--log-level", "warning"],
+        env={**os.environ, "RATE_LIMIT_PER_MINUTE": "1000"},
     )
     try:
         url = f"http://127.0.0.1:{port}"
