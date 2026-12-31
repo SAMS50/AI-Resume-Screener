@@ -375,6 +375,10 @@ tr:nth-child(2) td:first-child::before {
   padding-left: 18px;
 }
 
+.ai-analysis li p {
+  margin: 0;
+}
+
 .ai-analysis q {
   display: block;
   color: var(--muted);

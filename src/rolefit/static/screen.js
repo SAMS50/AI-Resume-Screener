@@ -197,8 +197,9 @@ function renderAiAnalysis({ ai_analysis: analysis, fallback_reason: reason }) {
   }
   if (!analysis) return;
 
-  const strengths = analysis.strengths.map(({ claim, quote }) => {
+  const strengths = analysis.strengths.map(({ claim, quote, job_need: need }) => {
     const item = createElement("li", claim);
+    if (need) item.append(createElement("p", `Relates to: ${need}`));
     item.append(createElement("q", quote));
     return item;
   });

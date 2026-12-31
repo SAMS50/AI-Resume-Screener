@@ -16,7 +16,8 @@ LOCAL = ("127.0.0.1", 50000)
 SKILLS_CLAIM = ("The resume lists Python, FastAPI and Git.", 0)
 SKILLS_QUOTE = "Python, FastAPI, PostgreSQL, Git"
 UNMET = "Experience with Docker, AWS and CI/CD is a plus"
-GOOD_OUTPUT = make_output((*SKILLS_CLAIM, SKILLS_QUOTE), unmet=(UNMET,))
+NEED = "You should know Python, FastAPI and PostgreSQL"
+GOOD_OUTPUT = make_output((*SKILLS_CLAIM, SKILLS_QUOTE), unmet=(UNMET,), need=NEED)
 
 
 def make_client(provider: FakeProvider | None, client=LOCAL, **settings) -> TestClient:
@@ -44,9 +45,20 @@ def test_verified_findings_are_added_to_the_unchanged_nlp_result():
     assert result["ai_analysis"] == {
         "provider": "Fake AI",
         "model": "fake-1",
-        "strengths": [{"claim": SKILLS_CLAIM[0], "quote": SKILLS_QUOTE}],
+        "strengths": [
+            {"claim": SKILLS_CLAIM[0], "quote": SKILLS_QUOTE, "job_need": NEED}
+        ],
         "unmet_requirements": [UNMET],
     }
+
+
+@pytest.mark.parametrize("need", ["", "Leadership", "Experience with Docker"])
+def test_unconfirmed_job_needs_are_left_out(need):
+    output = make_output((*SKILLS_CLAIM, SKILLS_QUOTE), need=need)
+
+    (strength,) = analyze(make_client(FakeProvider(output)))["ai_analysis"]["strengths"]
+
+    assert strength["job_need"] is None
 
 
 def test_unsupported_findings_are_removed_one_by_one():
