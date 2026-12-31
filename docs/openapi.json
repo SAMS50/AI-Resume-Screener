@@ -86,10 +86,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "example": {
-                  "detail": "The resume does not contain any readable text."
+                  "$ref": "#/components/schemas/LegacyErrorResponse"
                 }
               }
             }
@@ -218,10 +215,161 @@
           }
         }
       }
+    },
+    "/api/analyze/enhanced": {
+      "post": {
+        "tags": [
+          "Screening"
+        ],
+        "summary": "Screen a resume with optional AI analysis",
+        "description": "Works like `/api/analyze/evidence` and adds findings written by a model.\n\nThe score, skills and summary never depend on the model. If the AI analysis\nfails, the response is still successful and `fallback_reason` says why.",
+        "operationId": "analyze_with_ai_api_analyze_enhanced_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_analyze_with_ai_api_analyze_enhanced_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnhancedScreeningResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "detail": "The PDF is larger than the 5 MB limit."
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "detail": "The uploaded file is not a PDF."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "detail": "The resume does not contain any readable text."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "detail": "Too many requests. Wait a moment and try again."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "detail": "Something went wrong. Try again."
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AIAnalysisResult": {
+        "properties": {
+          "provider": {
+            "type": "string",
+            "title": "Provider"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "strengths": {
+            "items": {
+              "$ref": "#/components/schemas/AIStrength"
+            },
+            "type": "array",
+            "title": "Strengths"
+          },
+          "unmet_requirements": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Unmet Requirements",
+            "description": "Phrases from the job description that the resume does not show"
+          }
+        },
+        "type": "object",
+        "required": [
+          "provider",
+          "model",
+          "strengths",
+          "unmet_requirements"
+        ],
+        "title": "AIAnalysisResult"
+      },
+      "AIStrength": {
+        "properties": {
+          "claim": {
+            "type": "string",
+            "title": "Claim",
+            "description": "Written by the model and checked against the quote"
+          },
+          "quote": {
+            "type": "string",
+            "title": "Quote",
+            "description": "Words found in the resume"
+          }
+        },
+        "type": "object",
+        "required": [
+          "claim",
+          "quote"
+        ],
+        "title": "AIStrength"
+      },
       "Body_analyze_api_analyze_post": {
         "properties": {
           "job_description": {
@@ -260,6 +408,50 @@
         "type": "object",
         "title": "Body_analyze_api_analyze_post"
       },
+      "Body_analyze_with_ai_api_analyze_enhanced_post": {
+        "properties": {
+          "ai_consent": {
+            "type": "boolean",
+            "title": "Ai Consent",
+            "description": "Must be true to send the job description and resume passages to the AI provider",
+            "default": false
+          },
+          "job_description": {
+            "type": "string",
+            "title": "Job Description",
+            "description": "Plain text, up to 50,000 characters",
+            "default": "",
+            "examples": [
+              "Backend developer with Python, PostgreSQL and Docker."
+            ]
+          },
+          "resume_text": {
+            "type": "string",
+            "title": "Resume Text",
+            "description": "Plain text, up to 50,000 characters",
+            "default": "",
+            "examples": [
+              "Backend developer using Python and PostgreSQL."
+            ]
+          },
+          "resume_file": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "binary",
+                "contentMediaType": "application/octet-stream"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resume File",
+            "description": "PDF, 5 MB max"
+          }
+        },
+        "type": "object",
+        "title": "Body_analyze_with_ai_api_analyze_enhanced_post"
+      },
       "Body_analyze_with_evidence_api_analyze_evidence_post": {
         "properties": {
           "job_description": {
@@ -297,6 +489,179 @@
         },
         "type": "object",
         "title": "Body_analyze_with_evidence_api_analyze_evidence_post"
+      },
+      "EnhancedScreeningResponse": {
+        "properties": {
+          "match_score": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Match Score",
+            "description": "Relevance estimate in percent"
+          },
+          "matched_skills": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Matched Skills"
+          },
+          "missing_skills": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Skills",
+            "description": "Job skills that were not detected in the submitted resume"
+          },
+          "skill_coverage": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skill Coverage",
+            "description": "Null when no skills are recognized in the job description"
+          },
+          "text_similarity": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Text Similarity"
+          },
+          "scoring_mode": {
+            "type": "string",
+            "enum": [
+              "hybrid",
+              "text_similarity_only"
+            ],
+            "title": "Scoring Mode"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "summary_source": {
+            "type": "string",
+            "const": "rule_based",
+            "title": "Summary Source"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceItem"
+            },
+            "type": "array",
+            "title": "Evidence",
+            "description": "Up to three passages, most relevant first"
+          },
+          "analysis_source": {
+            "type": "string",
+            "enum": [
+              "nlp",
+              "nlp_and_llm"
+            ],
+            "title": "Analysis Source"
+          },
+          "ai_analysis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AIAnalysisResult"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when only the NLP result is available"
+          },
+          "fallback_reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "unavailable",
+                  "daily_limit",
+                  "no_evidence",
+                  "unsafe_input",
+                  "unsupported"
+                ]
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "rate_limited",
+                  "timeout",
+                  "provider_error",
+                  "invalid_response"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fallback Reason",
+            "description": "Why the AI analysis is missing"
+          }
+        },
+        "type": "object",
+        "required": [
+          "match_score",
+          "matched_skills",
+          "missing_skills",
+          "skill_coverage",
+          "text_similarity",
+          "scoring_mode",
+          "summary",
+          "summary_source",
+          "evidence",
+          "analysis_source",
+          "ai_analysis",
+          "fallback_reason"
+        ],
+        "title": "EnhancedScreeningResponse",
+        "example": {
+          "ai_analysis": {
+            "model": "gemini-3.5-flash-lite",
+            "provider": "Google Gemini",
+            "strengths": [
+              {
+                "claim": "The resume describes a backend developer using Python.",
+                "quote": "Backend developer using Python"
+              }
+            ],
+            "unmet_requirements": [
+              "Docker"
+            ]
+          },
+          "analysis_source": "nlp_and_llm",
+          "evidence": [
+            {
+              "matched_skills": [
+                "Postgres",
+                "Python"
+              ],
+              "relevance": 0.952,
+              "text": "Backend developer using Python and PostgreSQL."
+            }
+          ],
+          "match_score": 66.7,
+          "matched_skills": [
+            "Postgres",
+            "Python"
+          ],
+          "missing_skills": [
+            "Docker"
+          ],
+          "scoring_mode": "hybrid",
+          "skill_coverage": 0.667,
+          "summary": "The resume shows relevant skills for this role, including Postgres and Python. However, it gives no evidence of Docker, which makes it a partial match.",
+          "summary_source": "rule_based",
+          "text_similarity": 0.669
+        }
       },
       "ErrorResponse": {
         "properties": {
@@ -464,6 +829,30 @@
         "type": "object",
         "title": "HealthResponse"
       },
+      "LegacyErrorResponse": {
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ValidationIssue"
+                },
+                "type": "array"
+              }
+            ],
+            "title": "Detail",
+            "description": "A message, or a list of issues when a form field is malformed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "LegacyErrorResponse"
+      },
       "ScreeningResponse": {
         "properties": {
           "match_score": {
@@ -553,6 +942,39 @@
           "summary_source": "rule_based",
           "text_similarity": 0.669
         }
+      },
+      "ValidationIssue": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Loc"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Msg"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "loc",
+          "msg"
+        ],
+        "title": "ValidationIssue"
       }
     }
   }

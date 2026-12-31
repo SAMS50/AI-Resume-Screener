@@ -15,7 +15,15 @@ pytest tests/e2e                         # HTTP requests to a running server
 
 The end-to-end suite starts its own server. Set `E2E_BASE_URL` to test one that is already running.
 
-CI runs all three suites on every pull request.
+CI runs all three suites on every pull request. They use a scripted AI provider and fictional resumes, and never call a real one.
+
+## Live AI test
+
+`tests/smoke` calls Gemini once with the fictional sample resume. It is skipped unless requested:
+
+```bash
+RUN_LIVE_AI_TESTS=1 pytest tests/smoke -s   # needs GEMINI_API_KEY
+```
 
 ## Retrieval quality
 

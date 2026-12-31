@@ -49,6 +49,40 @@ Takes the same request and returns the same fields and errors as `/api/analyze`,
 
 `text` is copied from the resume. `relevance` measures shared wording, not quality. The list is empty when nothing in the resume resembles the job description.
 
+## POST /api/analyze/enhanced
+
+Takes the same request plus `ai_consent`, which must be `true` because the job description and up to five resume passages are sent to the AI provider. Without it the request is rejected with 422 and nothing is sent.
+
+The response has the fields of `/api/analyze/evidence` and three more:
+
+```json
+"analysis_source": "nlp_and_llm",
+"ai_analysis": {
+  "provider": "Google Gemini",
+  "model": "gemini-3.5-flash-lite",
+  "strengths": [
+    {
+      "claim": "The resume describes a backend developer using Python.",
+      "quote": "Backend developer using Python"
+    }
+  ],
+  "unmet_requirements": ["Docker"]
+},
+"fallback_reason": null
+```
+
+The score, skills and `summary` are always computed without the model. If the AI analysis is missing, the status is still 200, `analysis_source` is `nlp`, `ai_analysis` is `null`, and `fallback_reason` is one of:
+
+| Reason | Meaning |
+|---|---|
+| `unavailable` | AI analysis is off, not configured, or requested from another computer |
+| `daily_limit` | Today's limit is used up |
+| `no_evidence` | No resume passage relates to the job description |
+| `unsafe_input` | The job description, or every relevant passage, contains instructions aimed at a model |
+| `rate_limited`, `timeout`, `provider_error` | The provider failed after the allowed retries |
+| `invalid_response` | The answer did not match the expected format |
+| `unsupported` | No finding passed verification |
+
 ## GET /health
 
 Returns `{"status": "ok"}` while the service is running.
@@ -61,12 +95,14 @@ Every error has the same body, with a message that can be shown to the user:
 {"detail": "The uploaded file is not a PDF."}
 ```
 
+`/api/analyze` has one exception: when a form field is malformed, such as text sent as `resume_file`, `detail` is the default FastAPI list of issues. Newer endpoints return a message in that case too.
+
 | Status | Cause |
 |---|---|
 | 400 | The form could not be parsed |
 | 413 | A text, the PDF or the whole request is too large |
 | 415 | The uploaded file is not a PDF |
-| 422 | A text is missing or unreadable, both resume fields were sent, or the PDF is damaged, locked or image-only |
+| 422 | A text is missing or unreadable, both resume fields were sent, AI consent is missing, or the PDF is damaged, locked or image-only |
 | 429 | Too many requests; `Retry-After` gives the seconds to wait |
 | 500 | Unexpected failure |
 

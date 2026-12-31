@@ -2,6 +2,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from rolefit.services.ai_analysis import FallbackReason
 from rolefit.services.scoring import ScoringMode
 
 SCREENING_EXAMPLE = {
@@ -22,6 +23,17 @@ EVIDENCE_EXAMPLE = {
     "text": "Backend developer using Python and PostgreSQL.",
     "relevance": 0.952,
     "matched_skills": ["Postgres", "Python"],
+}
+AI_ANALYSIS_EXAMPLE = {
+    "provider": "Google Gemini",
+    "model": "gemini-3.5-flash-lite",
+    "strengths": [
+        {
+            "claim": "The resume describes a backend developer using Python.",
+            "quote": "Backend developer using Python",
+        }
+    ],
+    "unmet_requirements": ["Docker"],
 }
 
 
@@ -63,4 +75,40 @@ class EvidenceScreeningResponse(ScreeningResponse):
 
     evidence: list[EvidenceItem] = Field(
         description="Up to three passages, most relevant first"
+    )
+
+
+class AIStrength(BaseModel):
+    claim: str = Field(description="Written by the model and checked against the quote")
+    quote: str = Field(description="Words found in the resume")
+
+
+class AIAnalysisResult(BaseModel):
+    provider: str
+    model: str
+    strengths: list[AIStrength]
+    unmet_requirements: list[str] = Field(
+        description="Phrases from the job description that the resume does not show"
+    )
+
+
+class EnhancedScreeningResponse(EvidenceScreeningResponse):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                **SCREENING_EXAMPLE,
+                "evidence": [EVIDENCE_EXAMPLE],
+                "analysis_source": "nlp_and_llm",
+                "ai_analysis": AI_ANALYSIS_EXAMPLE,
+                "fallback_reason": None,
+            }
+        }
+    )
+
+    analysis_source: Literal["nlp", "nlp_and_llm"]
+    ai_analysis: AIAnalysisResult | None = Field(
+        description="Null when only the NLP result is available"
+    )
+    fallback_reason: FallbackReason | None = Field(
+        description="Why the AI analysis is missing"
     )

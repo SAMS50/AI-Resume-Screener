@@ -36,6 +36,13 @@
         </section>
       </div>
 
+      {% if ai_provider %}
+      <label class="ai-option">
+        <input type="checkbox" id="ai-consent">
+        <span><strong>Add AI analysis.</strong> I agree to send the job description and up to five resume passages to {{ ai_provider }}. Contact details are filtered out, but names and other personal details may remain.</span>
+      </label>
+      {% endif %}
+
       <div class="actions">
         <button type="submit" id="analyze-button">Analyze resume</button>
         <button type="button" id="sample-button" class="secondary">Use sample</button>
@@ -63,7 +70,7 @@
           <p><span id="score-value" class="score-value"></span> match</p>
         </div>
         <div>
-          <h2 id="results-heading">Screening result</h2>
+          <h2 id="results-heading">Screening result <span id="source-tag" class="source-tag"></span></h2>
           <p id="summary"></p>
         </div>
       </div>
@@ -79,6 +86,17 @@
             <ul id="missing-skills" class="tags missing"></ul>
           </div>
         </div>
+
+        <p id="ai-note" class="ai-note" hidden></p>
+        <section id="ai-analysis" class="ai-analysis" aria-labelledby="ai-heading" hidden>
+          <h3 id="ai-heading">AI analysis</h3>
+          <ul id="ai-strengths"></ul>
+          <div id="ai-unmet">
+            <h4>Requirements the resume does not show</h4>
+            <ul id="ai-unmet-list"></ul>
+          </div>
+          <p class="hint">Written by <span id="ai-provider"></span> and checked against the quoted words. It can still be wrong, and it does not affect the score.</p>
+        </section>
 
         <h3>Score breakdown</h3>
         <div id="points-bar" class="points-bar" aria-hidden="true"></div>

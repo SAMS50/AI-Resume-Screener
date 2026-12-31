@@ -1,12 +1,20 @@
 from dataclasses import asdict
+from typing import Annotated
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Form
 
+from rolefit.core.exceptions import InvalidInputError
+from rolefit.dependencies.ai import AvailableAIAnalyzer
 from rolefit.dependencies.screening import ScreeningInput, ValidScreeningInput
 from rolefit.rag.retrieval import find_evidence
-from rolefit.schemas.errors import error_responses
-from rolefit.schemas.screening import EvidenceScreeningResponse, ScreeningResponse
-from rolefit.services.scoring import screen_resume
+from rolefit.schemas.errors import LegacyErrorResponse, error_responses
+from rolefit.schemas.screening import (
+    EnhancedScreeningResponse,
+    EvidenceScreeningResponse,
+    ScreeningResponse,
+)
+from rolefit.services.ai_analysis import AnalysisUnavailableError
+from rolefit.services.scoring import ScreeningResult, screen_resume
 from rolefit.services.summarizer import summarize
 
 router = APIRouter(
@@ -15,15 +23,28 @@ router = APIRouter(
     responses=error_responses(413, 415, 422, 429, 500),
 )
 
+AIConsent = Annotated[
+    bool,
+    Form(
+        description="Must be true to send the job description and resume passages to "
+        "the AI provider"
+    ),
+]
+
 
 # Regular functions, so FastAPI runs the CPU-bound work in a thread pool.
-@router.post("/analyze", summary="Screen a resume against a job description")
+@router.post(
+    "/analyze",
+    summary="Screen a resume against a job description",
+    responses={422: {"model": LegacyErrorResponse}},
+)
 def analyze(submission: ValidScreeningInput) -> ScreeningResponse:
     """Send the resume either as `resume_text` or as `resume_file`, not both.
 
     The same input always gives the same result. Nothing is stored.
     """
-    return ScreeningResponse(**_screen(submission))
+    result = screen_resume(submission.resume, submission.job_description)
+    return ScreeningResponse(**_describe(result))
 
 
 @router.post("/analyze/evidence", summary="Screen a resume and quote related passages")
@@ -32,16 +53,56 @@ def analyze_with_evidence(submission: ValidScreeningInput) -> EvidenceScreeningR
 
     Passages are copied from the resume. They do not affect the score.
     """
-    evidence = find_evidence(submission.resume, submission.job_description)
+    result = screen_resume(submission.resume, submission.job_description)
     return EvidenceScreeningResponse(
-        **_screen(submission), evidence=[asdict(item) for item in evidence]
+        **_describe(result), evidence=_quote_evidence(submission)
     )
 
 
-def _screen(submission: ScreeningInput) -> dict:
+@router.post("/analyze/enhanced", summary="Screen a resume with optional AI analysis")
+def analyze_with_ai(
+    submission: ValidScreeningInput,
+    ai_analyzer: AvailableAIAnalyzer,
+    ai_consent: AIConsent = False,
+) -> EnhancedScreeningResponse:
+    """Works like `/api/analyze/evidence` and adds findings written by a model.
+
+    The score, skills and summary never depend on the model. If the AI analysis
+    fails, the response is still successful and `fallback_reason` says why.
+    """
+    if not ai_consent:
+        raise InvalidInputError(
+            "Agree to send the text to the AI provider, or use the standard analysis."
+        )
     result = screen_resume(submission.resume, submission.job_description)
+    analysis = reason = None
+    if ai_analyzer:
+        try:
+            analysis = ai_analyzer.analyze(
+                submission.resume, submission.job_description, result
+            )
+        except AnalysisUnavailableError as error:
+            reason = error.reason
+    else:
+        reason = "unavailable"
+
+    return EnhancedScreeningResponse(
+        **_describe(result),
+        evidence=_quote_evidence(submission),
+        analysis_source="nlp_and_llm" if analysis else "nlp",
+        ai_analysis=asdict(analysis) if analysis else None,
+        fallback_reason=reason,
+    )
+
+
+def _describe(result: ScreeningResult) -> dict:
     return {
         **asdict(result),
         "summary": summarize(result),
         "summary_source": "rule_based",
     }
+
+
+def _quote_evidence(submission: ScreeningInput) -> list[dict]:
+    evidence = find_evidence(submission.resume, submission.job_description)
+    return [asdict(item) for item in evidence]
