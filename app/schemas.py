@@ -6,7 +6,9 @@ from app.services.scoring import ScoringMode
 
 
 class ScreeningResponse(BaseModel):
-    match_score: float = Field(ge=0, le=100, description="Relevance estimate in percent")
+    match_score: float = Field(
+        ge=0, le=100, description="Relevance estimate in percent"
+    )
     matched_skills: list[str]
     missing_skills: list[str] = Field(
         description="Job skills that were not detected in the submitted resume"

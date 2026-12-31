@@ -14,7 +14,9 @@ CHEF_RESUME = (
     "Head chef with ten years of experience running a restaurant kitchen, "
     "planning menus and training staff."
 )
-JOB_WITHOUT_SKILLS = "Seeking a florist to arrange wedding bouquets and greet customers."
+JOB_WITHOUT_SKILLS = (
+    "Seeking a florist to arrange wedding bouquets and greet customers."
+)
 
 
 def test_splits_job_skills_into_matched_and_missing():

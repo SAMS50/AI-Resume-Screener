@@ -26,7 +26,13 @@ def test_mentions_score_matched_and_missing_skills():
 
 @pytest.mark.parametrize(
     ("score", "description"),
-    [(100, "strong"), (70, "strong"), (69.9, "partial"), (40, "partial"), (39.9, "weak")],
+    [
+        (100, "strong"),
+        (70, "strong"),
+        (69.9, "partial"),
+        (40, "partial"),
+        (39.9, "weak"),
+    ],
 )
 def test_wording_follows_the_score(score, description):
     summary = summarize(make_result(score, ["Python"], ["Docker"]))
