@@ -1,0 +1,185 @@
+const MAX_PDF_BYTES = 5 * 1024 * 1024;
+
+const SAMPLE_RESUME = `Asha Example
+Backend Developer
+
+Summary
+Developer with experience building web services and internal tools.
+
+Skills
+Python, FastAPI, PostgreSQL, Git, JavaScript, HTML, CSS
+
+Projects
+Library Tracker: built a RESTful API with FastAPI and PostgreSQL for managing book loans, with unit tests in Pytest.
+Expense Dashboard: created a small JavaScript frontend for monthly spending reports.`;
+
+const SAMPLE_JOB = `Junior Backend Developer
+
+We are looking for a developer to build and maintain REST APIs for our web services. You should know Python, FastAPI and PostgreSQL, and use Git daily. Experience with Docker, AWS and CI/CD is a plus.`;
+
+const form = document.getElementById("screening-form");
+const resumeText = document.getElementById("resume-text");
+const resumeFile = document.getElementById("resume-file");
+const pdfInput = document.getElementById("pdf-input");
+const jobDescription = document.getElementById("job-description");
+const analyzeButton = document.getElementById("analyze-button");
+const loading = document.getElementById("loading");
+const errorMessage = document.getElementById("error");
+const results = document.getElementById("results");
+
+let currentRequest = null;
+
+function resumeSource() {
+  return form.elements["resume-source"].value;
+}
+
+function updateResumeInput() {
+  const usePdf = resumeSource() === "pdf";
+  resumeText.hidden = usePdf;
+  pdfInput.hidden = !usePdf;
+}
+
+function showError(message) {
+  errorMessage.textContent = message;
+  errorMessage.hidden = !message;
+}
+
+function setLoading(isLoading) {
+  analyzeButton.disabled = isLoading;
+  loading.textContent = isLoading ? "Analyzing..." : "";
+}
+
+function findInputError() {
+  if (resumeSource() === "pdf") {
+    const file = resumeFile.files[0];
+    if (!file) return "Choose a PDF resume to upload.";
+    if (file.size > MAX_PDF_BYTES) return "The PDF is larger than the 5 MB limit.";
+  } else if (!resumeText.value.trim()) {
+    return "Paste the resume text or upload a PDF.";
+  }
+  if (!jobDescription.value.trim()) return "Paste a job description.";
+  return "";
+}
+
+function buildRequestBody() {
+  const body = new FormData();
+  body.append("job_description", jobDescription.value);
+  if (resumeSource() === "pdf") {
+    body.append("resume_file", resumeFile.files[0]);
+  } else {
+    body.append("resume_text", resumeText.value);
+  }
+  return body;
+}
+
+async function requestAnalysis(signal) {
+  let response;
+  try {
+    response = await fetch("/api/analyze", {
+      method: "POST",
+      body: buildRequestBody(),
+      signal,
+    });
+  } catch (error) {
+    if (error.name === "AbortError") throw error;
+    throw new Error("Could not reach the server. Check that it is running and try again.");
+  }
+  const data = await response.json().catch(() => null);
+  if (!response.ok || !data) {
+    const detail = data?.detail;
+    throw new Error(typeof detail === "string" ? detail : "The analysis failed. Try again.");
+  }
+  return data;
+}
+
+function renderSkills(listId, skills, emptyText) {
+  const items = (skills.length ? skills : [emptyText]).map((text) => {
+    const item = document.createElement("li");
+    item.textContent = text;
+    item.classList.toggle("none", skills.length === 0);
+    return item;
+  });
+  document.getElementById(listId).replaceChildren(...items);
+}
+
+function renderBreakdown(result) {
+  const isHybrid = result.scoring_mode === "hybrid";
+  const components = isHybrid
+    ? [
+        ["Skill coverage", result.skill_coverage, 75],
+        ["Text similarity", result.text_similarity, 25],
+      ]
+    : [["Text similarity", result.text_similarity, 100]];
+
+  const rows = components.map(([name, value, weight]) => {
+    const row = document.createElement("tr");
+    const cells = [
+      name,
+      `${(100 * value).toFixed(1)}%`,
+      `${weight}%`,
+      (value * weight).toFixed(1),
+    ];
+    for (const text of cells) {
+      row.insertCell().textContent = text;
+    }
+    return row;
+  });
+  document.getElementById("breakdown").replaceChildren(...rows);
+
+  const jobSkillCount = result.matched_skills.length + result.missing_skills.length;
+  document.getElementById("mode-note").textContent = isHybrid
+    ? `Skill coverage: ${result.matched_skills.length} of ${jobSkillCount} job skills detected. Text similarity compares the wording of both documents.`
+    : "No known skills were recognized in the job description, so only text similarity was used.";
+}
+
+function renderResult(result) {
+  document.getElementById("score-value").textContent = `${result.match_score}%`;
+  document.getElementById("score-bar").style.width = `${result.match_score}%`;
+  document.getElementById("summary").textContent = result.summary;
+  const isHybrid = result.scoring_mode === "hybrid";
+  renderSkills("matched-skills", result.matched_skills, isHybrid ? "None" : "Not compared");
+  renderSkills("missing-skills", result.missing_skills, isHybrid ? "None" : "Not compared");
+  renderBreakdown(result);
+  results.hidden = false;
+  results.focus();
+}
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  results.hidden = true;
+  const inputError = findInputError();
+  showError(inputError);
+  if (inputError) return;
+
+  const request = new AbortController();
+  currentRequest = request;
+  setLoading(true);
+  try {
+    renderResult(await requestAnalysis(request.signal));
+  } catch (error) {
+    if (error.name !== "AbortError") showError(error.message);
+  } finally {
+    if (currentRequest === request) setLoading(false);
+  }
+});
+
+form.addEventListener("reset", () => {
+  currentRequest?.abort();
+  currentRequest = null;
+  setLoading(false);
+  showError("");
+  results.hidden = true;
+  // The reset event fires before the fields are cleared.
+  setTimeout(updateResumeInput);
+});
+
+document.getElementById("sample-button").addEventListener("click", () => {
+  form.reset();
+  resumeText.value = SAMPLE_RESUME;
+  jobDescription.value = SAMPLE_JOB;
+});
+
+for (const option of form.elements["resume-source"]) {
+  option.addEventListener("change", updateResumeInput);
+}
+updateResumeInput();

@@ -1,13 +1,17 @@
 from dataclasses import asdict
+from pathlib import Path
 from typing import Annotated
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.schemas import ErrorResponse, ScreeningResponse
 from app.services.parser import PdfError, extract_pdf_text, has_usable_text, is_pdf
 from app.services.scoring import screen_resume
 from app.services.summarizer import summarize
 
+STATIC_DIR = Path(__file__).parent / "static"
 MAX_PDF_BYTES = 5 * 1024 * 1024
 MAX_TEXT_LENGTH = 50_000
 
@@ -15,6 +19,12 @@ app = FastAPI(
     title="AI Resume Screener",
     description="Estimates how relevant a resume is to a job description.",
 )
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+
+@app.get("/", include_in_schema=False)
+def index() -> FileResponse:
+    return FileResponse(STATIC_DIR / "index.html")
 
 
 @app.get("/health")
