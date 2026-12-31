@@ -1,3 +1,4 @@
+import hashlib
 from dataclasses import asdict
 from pathlib import Path
 from typing import Annotated
@@ -7,13 +8,14 @@ from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from app.sample import SAMPLE_JOB, SAMPLE_RESUME
+from app.example import SAMPLE_JOB, SAMPLE_RESUME, build_example
 from app.schemas import ErrorResponse, ScreeningResponse
 from app.services.parser import PdfError, extract_pdf_text, has_usable_text, is_pdf
 from app.services.scoring import screen_resume
 from app.services.summarizer import summarize
 
 APP_DIR = Path(__file__).parent
+STATIC_DIR = APP_DIR / "static"
 MAX_PDF_BYTES = 5 * 1024 * 1024
 MAX_TEXT_LENGTH = 50_000
 
@@ -21,18 +23,33 @@ app = FastAPI(
     title="RoleFit",
     description="Estimates how relevant a resume is to a job description.",
 )
-app.mount("/static", StaticFiles(directory=APP_DIR / "static"), name="static")
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 templates = Jinja2Templates(directory=APP_DIR / "templates")
 
-# The published example is real engine output for the built-in sample.
-EXAMPLE_RESULT = screen_resume(SAMPLE_RESUME, SAMPLE_JOB)
+
+def asset_url(name: str) -> str:
+    # The content hash makes browsers fetch a file again whenever it changes.
+    digest = hashlib.sha256((STATIC_DIR / name).read_bytes()).hexdigest()
+    return f"/static/{name}?v={digest[:8]}"
+
+
+templates.env.globals["asset"] = asset_url
+templates.env.globals["example"] = build_example()
 
 
 @app.get("/", include_in_schema=False)
-def landing_page(request: Request) -> HTMLResponse:
-    return templates.TemplateResponse(
-        request, "landing.html", {"example": EXAMPLE_RESULT}
-    )
+def home_page(request: Request) -> HTMLResponse:
+    return templates.TemplateResponse(request, "home.html")
+
+
+@app.get("/features", include_in_schema=False)
+def features_page(request: Request) -> HTMLResponse:
+    return templates.TemplateResponse(request, "features.html")
+
+
+@app.get("/how-it-works", include_in_schema=False)
+def how_it_works_page(request: Request) -> HTMLResponse:
+    return templates.TemplateResponse(request, "how_it_works.html")
 
 
 @app.get("/screen", include_in_schema=False)
@@ -43,9 +60,7 @@ def screening_page(request: Request) -> HTMLResponse:
 
 @app.get("/about", include_in_schema=False)
 def about_page(request: Request) -> HTMLResponse:
-    return templates.TemplateResponse(
-        request, "about.html", {"example": EXAMPLE_RESULT}
-    )
+    return templates.TemplateResponse(request, "about.html")
 
 
 @app.get("/health")

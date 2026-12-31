@@ -1,0 +1,287 @@
+.home {
+  position: relative;
+  overflow-x: clip;
+}
+
+.home .container {
+  max-width: 1440px;
+}
+
+.home .site-footer {
+  background: var(--ivory);
+}
+
+.home main {
+  display: flex;
+  align-items: center;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+}
+
+.shape-sage {
+  fill: var(--sage);
+}
+
+.shape-deep {
+  fill: var(--forest);
+}
+
+.shape-lines path {
+  fill: none;
+  stroke: #bfd2c1;
+  stroke-width: 1.5;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 40px;
+}
+
+.hero h1 {
+  color: var(--forest);
+  font-size: clamp(2.5rem, min(4.7vw, 9.5vh), 4.75rem);
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+}
+
+.hero h1 span {
+  display: block;
+}
+
+.hero .lead {
+  max-width: 25em;
+}
+
+.hero .button {
+  margin-top: 32px;
+}
+
+.hero .hint {
+  margin: 20px 0 0;
+}
+
+/* The preview is sized in em, so it scales with the viewport as one piece. */
+.stage {
+  position: relative;
+  width: 35em;
+  height: 30em;
+  font-size: clamp(13px, min(1.2vw, 2.15vh), 20px);
+}
+
+.stage p {
+  margin: 0;
+}
+
+.stage .sheet,
+.result,
+.gaps {
+  position: absolute;
+  box-shadow: var(--shadow);
+}
+
+.stage .sheet {
+  top: 0;
+  left: 0;
+  width: 21em;
+  height: 25em;
+  padding-right: 6em;
+  font-size: 0.86em;
+  rotate: -4deg;
+}
+
+.result {
+  top: 5em;
+  right: 0;
+  width: 21em;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--white);
+}
+
+.result-head {
+  display: flex;
+  align-items: center;
+  gap: 1.1em;
+  padding: 1.3em;
+  background: var(--forest);
+  color: var(--sage);
+}
+
+.result-head p {
+  font-size: 0.875em;
+}
+
+.result .score-track {
+  stroke: #315a4c;
+}
+
+.result .score-ring {
+  stroke: var(--sage);
+}
+
+.result .score-value,
+.stage .result-title {
+  color: var(--white);
+}
+
+.stage .result-title {
+  margin-bottom: 0.3em;
+  font-family: var(--display);
+  font-size: 1.45em;
+  line-height: 1.1;
+}
+
+.result-body {
+  padding: 1.1em 1.3em 1.5em;
+}
+
+.stage .label {
+  font-size: 0.8125em;
+  font-weight: 600;
+}
+
+.gaps {
+  bottom: 1.2em;
+  left: 5.5em;
+  padding: 0.9em 1.2em 1.1em;
+  border-radius: 14px;
+  background: var(--white);
+}
+
+.stage figcaption {
+  position: absolute;
+  right: 0;
+  bottom: 1.6em;
+  padding: 0.3em 0.9em;
+  border-radius: 999px;
+  background: var(--ivory);
+  color: var(--muted);
+  font-size: 0.75em;
+}
+
+@media (max-width: 940px) {
+  .backdrop {
+    top: 45%;
+    height: 55%;
+    border-top-left-radius: 100% 90px;
+    background: var(--sage);
+  }
+
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 32px;
+    padding-bottom: 40px;
+  }
+
+  .stage {
+    width: min(100%, 26em);
+    height: auto;
+    margin: 0 auto;
+    font-size: 15px;
+  }
+
+  .stage .sheet {
+    display: none;
+  }
+
+  .result,
+  .gaps,
+  .stage figcaption {
+    position: relative;
+    inset: auto;
+    width: auto;
+  }
+
+  .gaps {
+    margin: -8px 20px 0;
+  }
+
+  .stage figcaption {
+    width: fit-content;
+    margin: 14px auto 0;
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translate(-26px, 18px);
+  }
+}
+
+@keyframes drift-back {
+  to {
+    transform: translate(22px, -20px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-copy > :not(h1),
+  .hero h1 span {
+    animation: rise 600ms var(--ease) backwards;
+  }
+
+  .hero h1 span:last-child {
+    animation-delay: 90ms;
+  }
+
+  .hero .lead {
+    animation-delay: 180ms;
+  }
+
+  .hero .button {
+    animation-delay: 260ms;
+  }
+
+  .hero .hint {
+    animation-delay: 340ms;
+  }
+
+  .stage .sheet,
+  .result,
+  .gaps {
+    animation:
+      rise 700ms var(--delay) var(--ease) backwards,
+      float var(--pace) calc(var(--delay) + 700ms) ease-in-out infinite alternate;
+  }
+
+  .stage .sheet {
+    --delay: 100ms;
+    --pace: 6s;
+  }
+
+  .result {
+    --delay: 220ms;
+    --pace: 4.5s;
+  }
+
+  .gaps {
+    --delay: 340ms;
+    --pace: 5.2s;
+  }
+
+  .stage .score-ring {
+    animation-delay: 500ms;
+  }
+
+  .stage .tags li {
+    animation-delay: calc(650ms + var(--i) * 70ms);
+  }
+
+  .shape {
+    animation: drift 22s ease-in-out infinite alternate;
+  }
+
+  .shape-deep,
+  .shape-lines {
+    animation-name: drift-back;
+    animation-duration: 28s;
+  }
+}

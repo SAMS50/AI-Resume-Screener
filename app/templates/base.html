@@ -1,3 +1,5 @@
+{% import "_components.html" as ui %}
+{% set path = request.url.path %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,25 +7,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{% endblock %}</title>
   <meta name="description" content="Compare resumes against job requirements with transparent scoring and skill analysis.">
-  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/static/site.css">
+  <link rel="icon" href="{{ asset('icon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ asset('site.css') }}">
   {% block head %}{% endblock %}
 </head>
-<body>
+<body class="{% block body_class %}{% endblock %}">
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="container">
-      <a class="brand" href="/"><img src="/static/icon.svg" alt="" width="28" height="28">RoleFit</a>
-      <nav aria-label="Main">
-        <a href="/#features">Features</a>
-        <a href="/#how-it-works">How it works</a>
-        <a href="/about"{% if request.url.path == "/about" %} aria-current="page"{% endif %}>About</a>
+      <a class="brand" href="/">{{ ui.mark() }}RoleFit</a>
+      <button type="button" id="menu-button" class="menu-button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav id="site-nav" aria-label="Main">
+        {% for url, label in [("/features", "Features"), ("/how-it-works", "How it works"), ("/about", "About")] %}
+        <a href="{{ url }}"{% if path == url %} aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
+        {% if path == "/screen" %}
+        <a href="/screen" aria-current="page">Workspace</a>
+        {% else %}
+        <a class="button" href="/screen">Get started</a>
+        {% endif %}
       </nav>
-      {% if request.url.path != "/screen" %}
-      <a class="button" href="/screen">Get started</a>
-      {% endif %}
     </div>
   </header>
+  <script src="{{ asset('nav.js') }}"></script>
 
   <main id="main" tabindex="-1">
     {% block content %}{% endblock %}
@@ -31,10 +37,7 @@
 
   <footer class="site-footer">
     <div class="container">
-      <div>
-        <a class="brand" href="/"><img src="/static/icon.svg" alt="" width="24" height="24">RoleFit</a>
-        <p>Scores are relevance estimates, not hiring decisions. Resumes are not stored.</p>
-      </div>
+      <p>Scores are relevance estimates, not hiring decisions. Resumes are not stored.</p>
       <nav aria-label="Footer">
         <a href="/about">Methodology</a>
         <a href="/about#privacy">Privacy</a>

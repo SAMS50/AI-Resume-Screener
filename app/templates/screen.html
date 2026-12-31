@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Screening workspace | RoleFit{% endblock %}
-{% block head %}<link rel="stylesheet" href="/static/screen.css">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ asset('screen.css') }}">{% endblock %}
 
 {% block content %}
 <div class="container workspace">
@@ -93,5 +93,5 @@
 
 {% block scripts %}
 <script id="sample-data" type="application/json">{{ sample|tojson }}</script>
-<script src="/static/screen.js"></script>
+<script src="{{ asset('screen.js') }}"></script>
 {% endblock %}
