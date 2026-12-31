@@ -1,3 +1,5 @@
+import re
+
 import pytest
 
 from app.services.scoring import ScreeningResult
@@ -15,49 +17,90 @@ def make_result(score, matched=(), missing=(), mode="hybrid"):
     )
 
 
-def test_mentions_score_matched_and_missing_skills():
-    summary = summarize(make_result(55.5, ["Python", "SQL"], ["Docker"]))
-
-    assert summary == (
-        "The resume shows a partial match for this job description, with a score "
-        "of 55.5%. It mentions Python and SQL. Not detected in the resume: Docker."
-    )
+RESULTS = {
+    "all matched": make_result(82.5, ["Python", "SQL"]),
+    "strong": make_result(74.5, ["Python", "SQL"], ["Docker"]),
+    "partial": make_result(52.5, ["Python", "SQL"], ["AWS", "Docker"]),
+    "weak": make_result(23.5, ["Python"], ["AWS", "CI/CD", "Docker"]),
+    "none matched": make_result(3.5, missing=["Python", "SQL"]),
+    "no job skills": make_result(12.5, mode="text_similarity_only"),
+}
 
 
 @pytest.mark.parametrize(
-    ("score", "description"),
+    ("case", "expected"),
     [
-        (100, "strong"),
-        (70, "strong"),
-        (69.9, "partial"),
-        (40, "partial"),
-        (39.9, "weak"),
+        (
+            "all matched",
+            "The resume aligns closely with this role. It mentions every skill "
+            "recognized in the job description: Python and SQL.",
+        ),
+        (
+            "strong",
+            "The resume aligns closely with this role, showing Python and SQL. The "
+            "job description also mentions Docker, which the resume does not.",
+        ),
+        (
+            "partial",
+            "The resume shows relevant skills for this role, including Python and "
+            "SQL. However, it gives no evidence of AWS or Docker, which makes it a "
+            "partial match.",
+        ),
+        (
+            "weak",
+            "The resume has limited overlap with this role. It mentions Python, but "
+            "gives no evidence of AWS, CI/CD or Docker.",
+        ),
+        (
+            "none matched",
+            "The resume shows none of the skills recognized in the job description. "
+            "The role mentions Python and SQL, so there is little evidence of a fit.",
+        ),
     ],
 )
-def test_wording_follows_the_score(score, description):
-    summary = summarize(make_result(score, ["Python"], ["Docker"]))
+def test_explains_strengths_and_gaps(case, expected):
+    assert summarize(RESULTS[case]) == expected
 
-    assert f"a {description} match" in summary
+
+@pytest.mark.parametrize("result", RESULTS.values(), ids=RESULTS.keys())
+def test_is_concise_and_leaves_out_the_score(result):
+    summary = summarize(result)
+
+    assert 2 <= len(re.findall(r"\.(?:\s|$)", summary)) <= 3
+    assert "%" not in summary
+    assert str(result.match_score) not in summary
+
+
+@pytest.mark.parametrize(
+    ("score", "wording"),
+    [
+        (70, "aligns closely"),
+        (69.9, "partial match"),
+        (40, "partial match"),
+        (39.9, "limited overlap"),
+    ],
+)
+def test_wording_follows_the_score(score, wording):
+    assert wording in summarize(make_result(score, ["Python"], ["Docker"]))
+
+
+@pytest.mark.parametrize(
+    ("score", "wording"),
+    [(70, "very similar"), (40, "partly overlaps"), (39.9, "little in common")],
+)
+def test_without_job_skills_only_wording_is_assessed(score, wording):
+    summary = summarize(make_result(score, mode="text_similarity_only"))
+
+    assert "skills could not be compared" in summary
+    assert wording in summary
 
 
 def test_long_skill_lists_are_shortened():
-    matched = ["AWS", "Bash", "CSS", "Docker", "Excel", "Flask", "Git"]
+    skills = ["AWS", "Bash", "CSS", "Docker", "Excel", "Flask"]
 
-    summary = summarize(make_result(90, matched))
-
-    assert "AWS, Bash, CSS, Docker, Excel and 2 more." in summary
-    assert "All recognized job skills were detected." in summary
-
-
-def test_no_matched_skills():
-    summary = summarize(make_result(3, missing=["Python", "SQL"]))
-
-    assert "None of the recognized job skills were detected." in summary
-    assert "The job asks for Python and SQL." in summary
-
-
-def test_fallback_mode_explains_that_skills_were_not_compared():
-    summary = summarize(make_result(12, mode="text_similarity_only"))
-
-    assert "12%" in summary
-    assert "skills could not be compared" in summary
+    assert "AWS, Bash, CSS, Docker, Excel and 1 other skill." in summarize(
+        make_result(90, skills)
+    )
+    assert "AWS, Bash, CSS, Docker, Excel or 2 other skills." in summarize(
+        make_result(10, ["Python"], [*skills, "Git"])
+    )
