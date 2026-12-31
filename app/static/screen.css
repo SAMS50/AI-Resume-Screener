@@ -30,9 +30,15 @@
   margin-bottom: 12px;
 }
 
-.inputs {
+.workspace-columns {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: 16px;
+}
+
+.inputs {
+  display: grid;
   gap: 16px;
 }
 
@@ -67,7 +73,7 @@
 textarea,
 .drop-zone {
   width: 100%;
-  height: 220px;
+  height: 170px;
   border-radius: 6px;
 }
 
@@ -130,8 +136,22 @@ textarea::placeholder {
   color: var(--error);
 }
 
-#results {
-  margin-top: 16px;
+.placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: stretch;
+  justify-content: center;
+  padding: 32px;
+  border-style: dashed;
+  background: none;
+  text-align: center;
+}
+
+.placeholder p {
+  max-width: 40ch;
+  margin: 6px 0 0;
+  color: var(--muted);
 }
 
 #results:focus {
@@ -150,6 +170,11 @@ textarea::placeholder {
   padding: 16px 0;
   border: solid var(--border);
   border-width: 1px 0;
+}
+
+.count {
+  color: var(--muted);
+  font-weight: 400;
 }
 
 table {
@@ -177,18 +202,28 @@ td:first-child {
   text-align: left;
 }
 
-#mode-note {
+table ~ .hint {
   margin: 8px 0 0;
 }
 
-@media (max-width: 640px) {
-  .inputs,
-  .skills {
+@media (max-width: 860px) {
+  .workspace-columns {
     grid-template-columns: 1fr;
   }
 
-  textarea,
-  .drop-zone {
-    height: 170px;
+  .placeholder {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  #results .overview {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .skills {
+    grid-template-columns: 1fr;
   }
 }
