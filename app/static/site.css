@@ -77,6 +77,7 @@ h2 {
 }
 
 h1 {
+  color: var(--forest);
   font-size: clamp(2.25rem, 5vw, 3.5rem);
 }
 
@@ -269,6 +270,38 @@ button:disabled {
   color: var(--missing);
 }
 
+.result {
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--white);
+  box-shadow: var(--shadow);
+}
+
+.result-head {
+  display: flex;
+  align-items: center;
+  gap: 1.1em;
+  padding: 1.3em;
+  background: var(--forest);
+  color: var(--sage);
+}
+
+.result .score-track {
+  stroke: #315a4c;
+}
+
+.result .score-ring {
+  stroke: var(--sage);
+}
+
+.result .score-value {
+  color: var(--white);
+}
+
+.result-body {
+  padding: 1.1em 1.3em 1.5em;
+}
+
 .points-bar {
   display: flex;
   gap: 2px;
@@ -282,7 +315,7 @@ button:disabled {
   background: var(--forest);
 }
 
-.points-bar div:last-child {
+.points-bar div:nth-child(2) {
   background: #7fa58d;
 }
 

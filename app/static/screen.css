@@ -1,14 +1,14 @@
 .workspace {
-  padding-top: 24px;
-  padding-bottom: 32px;
+  padding-top: 4px;
+  padding-bottom: 24px;
 }
 
 .workspace h1 {
-  font-size: 1.5rem;
+  font-size: 2rem;
 }
 
 .workspace h2 {
-  font-size: 1rem;
+  font-size: 1.375rem;
 }
 
 .workspace h3 {
@@ -18,6 +18,33 @@
 .intro {
   margin: 4px 0 16px;
   color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.workspace-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: 24px;
+}
+
+.inputs {
+  display: grid;
+  gap: 12px;
+}
+
+.card {
+  min-width: 0;
+  padding: 14px 16px 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--white);
+  transition: border-color 200ms, box-shadow 200ms;
+}
+
+.card:focus-within {
+  border-color: #a9bfae;
+  box-shadow: var(--shadow);
 }
 
 .card-header {
@@ -26,29 +53,36 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 34px;
-  margin-bottom: 12px;
-}
-
-.workspace-columns {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: start;
-  gap: 16px;
-}
-
-.inputs {
-  display: grid;
-  gap: 16px;
+  min-height: 36px;
+  margin-bottom: 10px;
 }
 
 .source-selector {
-  display: flex;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   margin: 0;
   padding: 3px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 999px;
   background: var(--sage);
+}
+
+/* The dark pill that slides behind the selected option. */
+.source-selector::before {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  border-radius: 999px;
+  background: var(--forest);
+  content: "";
+  transition: transform 220ms var(--ease);
+}
+
+.source-selector:has([value="pdf"]:checked)::before {
+  transform: translateX(100%);
 }
 
 .source-selector label {
@@ -57,34 +91,46 @@
 
 .source-selector span {
   display: block;
-  padding: 3px 12px;
-  border-radius: 4px;
-  color: var(--muted);
+  padding: 4px 16px;
+  border-radius: 999px;
+  color: var(--forest);
   font-size: 0.8125rem;
   font-weight: 600;
+  text-align: center;
   cursor: pointer;
+  transition: color 220ms;
 }
 
 .source-selector input:checked + span {
-  background: var(--forest);
-  color: #ffffff;
+  color: var(--white);
 }
 
+/* Sized so the Analyze button stays in view on common laptop screens. */
 textarea,
 .drop-zone {
   width: 100%;
-  height: 170px;
-  border-radius: 6px;
+  height: clamp(108px, calc((100vh - 404px) / 2), 250px);
+  border-radius: 10px;
 }
 
 textarea {
   display: block;
-  padding: 10px 12px;
+  padding: 10px 14px;
   border: 1px solid var(--control-border);
-  background: var(--white);
+  background: var(--ivory);
   color: inherit;
   font: inherit;
+  font-size: 0.9375rem;
   resize: vertical;
+  transition: border-color 200ms, background-color 200ms;
+}
+
+textarea:hover {
+  border-color: var(--green);
+}
+
+textarea:focus {
+  background: var(--white);
 }
 
 textarea::placeholder {
@@ -98,18 +144,35 @@ textarea::placeholder {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  padding: 16px;
-  border: 1px dashed var(--control-border);
+  gap: 2px;
+  padding: 8px 16px;
+  border: 1.5px dashed var(--control-border);
   background: var(--ivory);
+  font-size: 0.9375rem;
   text-align: center;
   cursor: pointer;
+  transition: border-color 200ms, background-color 200ms;
 }
 
 .drop-zone:hover,
 .drop-zone.dragging {
-  border-color: var(--forest);
-  background: var(--sage);
+  border-color: var(--green);
+  background: #eaf1e8;
+}
+
+.upload-icon {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: var(--green);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+  transition: transform 200ms var(--ease);
+}
+
+.dragging .upload-icon {
+  transform: translateY(-4px);
 }
 
 .file-name {
@@ -119,8 +182,8 @@ textarea::placeholder {
 
 .source-selector input:focus-visible + span,
 .drop-zone:has(:focus-visible) {
-  outline: 2px solid var(--forest);
-  outline-offset: 2px;
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
 }
 
 .actions {
@@ -128,13 +191,33 @@ textarea::placeholder {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin-top: 16px;
+  margin-top: 14px;
+}
+
+#analyze-button.loading::before {
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-right: 0.6em;
+  vertical-align: -0.1em;
+  border: 2px solid rgb(255 255 255 / 40%);
+  border-top-color: var(--white);
+  border-radius: 50%;
+  content: "";
+}
+
+#loading {
+  color: var(--muted);
+  font-size: 0.875rem;
 }
 
 .error {
   margin: 12px 0 0;
   color: var(--error);
+  font-weight: 600;
 }
+
+/* Empty and loading states */
 
 .placeholder {
   display: flex;
@@ -143,43 +226,84 @@ textarea::placeholder {
   align-self: stretch;
   justify-content: center;
   padding: 32px;
-  border-style: dashed;
-  background: none;
+  border-radius: 16px;
+  background: var(--sage);
   text-align: center;
 }
 
-.placeholder p {
-  max-width: 40ch;
-  margin: 6px 0 0;
-  color: var(--muted);
+.placeholder svg {
+  width: 180px;
+  margin-bottom: 16px;
+  overflow: visible;
 }
+
+.placeholder circle {
+  fill: rgb(50 99 79 / 12%);
+  stroke: var(--green);
+  stroke-width: 1.5;
+}
+
+.placeholder p {
+  margin: 6px 0 0;
+  color: #44534b;
+}
+
+.placeholder.loading p {
+  visibility: hidden;
+}
+
+/* Results */
 
 #results:focus {
   outline: none;
 }
 
+#results .result-head {
+  gap: 20px;
+  padding: 18px 22px;
+}
+
+#results .result-head h2 {
+  color: var(--white);
+}
+
 #summary {
   margin: 4px 0 0;
+  font-size: 0.9375rem;
+}
+
+#results .result-body {
+  padding: 18px 22px 20px;
 }
 
 .skills {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
-  margin: 16px 0;
-  padding: 16px 0;
-  border: solid var(--border);
-  border-width: 1px 0;
+  margin-bottom: 18px;
 }
 
-.count {
+.tags li.none {
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--muted);
   font-weight: 400;
 }
 
+.count {
+  margin-left: 2px;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+#points-bar {
+  margin-top: 10px;
+}
+
 table {
   width: 100%;
-  margin-top: 4px;
+  margin-top: 6px;
   border-collapse: collapse;
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
@@ -202,28 +326,86 @@ td:first-child {
   text-align: left;
 }
 
+/* Dots link each row to its segment in the bar above. */
+td:first-child::before {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--forest);
+  content: "";
+}
+
+tr:nth-child(2) td:first-child::before {
+  background: #7fa58d;
+}
+
 table ~ .hint {
   margin: 8px 0 0;
+  font-size: 0.8125rem;
 }
 
 @media (max-width: 860px) {
   .workspace-columns {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .placeholder {
     display: none;
   }
+
+  textarea,
+  .drop-zone {
+    height: 170px;
+  }
 }
 
 @media (max-width: 480px) {
-  #results .overview {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
+  .actions button {
+    padding-right: 15px;
+    padding-left: 15px;
   }
 
   .skills {
     grid-template-columns: 1fr;
+  }
+
+  #results .result-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+}
+
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@keyframes converge {
+  to {
+    transform: translateX(var(--shift));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #results {
+    animation: rise 400ms var(--ease) backwards;
+  }
+
+  #analyze-button.loading::before {
+    animation: spin 700ms linear infinite;
+  }
+
+  .placeholder.loading circle {
+    --shift: 18px;
+
+    animation: converge 600ms ease-in-out infinite alternate;
+  }
+
+  .placeholder.loading circle:last-child {
+    --shift: -18px;
   }
 }
