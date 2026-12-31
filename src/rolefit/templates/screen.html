@@ -51,10 +51,13 @@
       </div>
       <p id="error" class="error" role="alert" hidden></p>
 
-      {% if not ai_provider %}
+      {% if sample_provider and not ai_provider %}
       <div class="ai-demo">
-        <p><strong>Preview AI analysis.</strong> See what Google Gemini found in a fictional resume. The answer was recorded, and AI analysis of your own resume is not available yet.</p>
-        <button type="button" id="ai-sample-button" class="secondary">View AI sample</button>
+        <div>
+          <p><strong>Try live AI analysis.</strong> {{ sample_provider }} analyzes our fictional resume. Nothing you enter is sent, and your own resume always gets the standard analysis.</p>
+          <label><input type="checkbox" id="ai-eligible"> I am 18 or older and not in the EEA, Switzerland or the UK.</label>
+        </div>
+        <button type="button" id="ai-sample-button" class="secondary">Run AI sample</button>
       </div>
       {% endif %}
     </form>
@@ -102,7 +105,7 @@
             <h4>Requirements the resume does not show</h4>
             <ul id="ai-unmet-list"></ul>
           </div>
-          <p class="hint"><span id="ai-origin"></span> and checked against the quoted words. It can still be wrong, and it does not affect the score.</p>
+          <p class="hint">Written by <span id="ai-provider"></span> and checked against the quoted words. It can still be wrong, and it does not affect the score.</p>
         </section>
 
         <h3>Score breakdown</h3>

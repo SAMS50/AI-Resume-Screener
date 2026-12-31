@@ -5,7 +5,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
-from rolefit.dependencies.ai import AvailableAIAnalyzer
+from rolefit.dependencies.ai import AvailableAIAnalyzer, SampleAnalyzer
 from rolefit.example import SAMPLE_JOB, SAMPLE_RESUME, build_example
 from rolefit.services.scoring import SKILL_WEIGHT, TEXT_WEIGHT
 
@@ -42,7 +42,9 @@ def how_it_works_page(request: Request) -> HTMLResponse:
 
 
 @router.get("/screen")
-def screening_page(request: Request, ai_analyzer: AvailableAIAnalyzer) -> HTMLResponse:
+def screening_page(
+    request: Request, ai_analyzer: AvailableAIAnalyzer, sample_analyzer: SampleAnalyzer
+) -> HTMLResponse:
     page_data = {
         "sample": {"resume": SAMPLE_RESUME, "job": SAMPLE_JOB},
         "weights": {"skills": 100 * SKILL_WEIGHT, "text": 100 * TEXT_WEIGHT},
@@ -50,6 +52,7 @@ def screening_page(request: Request, ai_analyzer: AvailableAIAnalyzer) -> HTMLRe
     context = {
         "page_data": page_data,
         "ai_provider": ai_analyzer.provider.name if ai_analyzer else None,
+        "sample_provider": sample_analyzer.provider.name if sample_analyzer else None,
     }
     return templates.TemplateResponse(request, "screen.html", context)
 

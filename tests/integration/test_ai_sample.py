@@ -5,62 +5,74 @@ from fastapi.testclient import TestClient
 
 from rolefit.core.settings import Settings
 from rolefit.example import SAMPLE_JOB, SAMPLE_RESUME
-from rolefit.llm.gemini import GeminiProvider
-from rolefit.llm.recorded import ANSWER_PATH
+from rolefit.llm.provider import LLMError
 from rolefit.main import app, create_app
 from tests.fake_llm import FakeProvider, make_output
 
-client = TestClient(app)
+URL = "/api/analyze/sample"
+CONFIRMED = {"is_eligible": "true"}
+OUTPUT = make_output(("The resume lists Python and FastAPI.", 0, "Python, FastAPI"))
 
 
-def test_every_recorded_finding_passes_the_current_checks():
-    recorded = json.loads(ANSWER_PATH.read_text(encoding="utf-8"))
-
-    analysis = client.get("/api/analyze/sample").json()["ai_analysis"]
-
-    assert analysis["strengths"] == [
-        {name: item[name] for name in ("claim", "quote", "job_need")}
-        for item in recorded["strengths"]
-    ]
-    assert analysis["unmet_requirements"] == recorded["unmet_requirements"]
+def make_visitor(provider: FakeProvider, **settings) -> TestClient:
+    sample_app = create_app(Settings(_env_file=None, **settings), provider)
+    return TestClient(sample_app, client=("203.0.113.5", 1))
 
 
-def test_sample_has_the_same_nlp_result_as_a_normal_request():
-    sample = client.get("/api/analyze/sample").json()
+def test_visitors_can_run_the_sample_without_billing():
+    visitor = make_visitor(FakeProvider(OUTPUT))
+
+    result = visitor.post(URL, data=CONFIRMED).json()
     fields = {"resume_text": SAMPLE_RESUME, "job_description": SAMPLE_JOB}
-    result = client.post("/api/analyze/evidence", data=fields).json()
+    plain = visitor.post("/api/analyze/evidence", data=fields).json()
 
-    assert {name: sample[name] for name in result} == result
-    assert sample["recorded_on"] == "2026-12-31"
-
-
-def test_sample_never_calls_the_provider(monkeypatch):
-    def fail(*args):
-        pytest.fail("The provider was called.")
-
-    monkeypatch.setattr(GeminiProvider, "generate", fail)
-
-    assert client.get("/api/analyze/sample").status_code == 200
+    assert result["analysis_source"] == "nlp_and_llm"
+    assert {name: result[name] for name in plain} == plain
 
 
-def test_unconfirmed_billing_offers_the_sample_instead_of_consent():
-    settings = Settings(
-        _env_file=None,
-        ai_analysis_enabled=True,
-        gemini_api_key="test-key-value",
-        database_url="sqlite://",
-    )
+def test_submitted_text_cannot_reach_the_provider_through_the_sample():
+    provider = FakeProvider(OUTPUT)
+    private = {"resume_text": "Private words", "job_description": "Private words"}
 
-    page = TestClient(create_app(settings)).get("/screen").text
+    make_visitor(provider).post(URL, data=CONFIRMED | private)
 
-    assert 'id="ai-sample-button"' in page
-    assert 'id="ai-consent"' not in page
+    (request,) = provider.requests
+    assert "Private words" not in request.data
+    assert json.loads(request.data)
 
 
-def test_live_analysis_replaces_the_sample():
-    live = create_app(Settings(_env_file=None), FakeProvider(make_output()))
+@pytest.mark.parametrize("fields", [{}, {"is_eligible": "false"}])
+def test_sample_needs_the_confirmation_google_requires(fields):
+    provider = FakeProvider(OUTPUT)
 
-    page = TestClient(live, client=("127.0.0.1", 1)).get("/screen").text
+    assert make_visitor(provider).post(URL, data=fields).status_code == 422
+    assert provider.requests == []
 
-    assert 'id="ai-consent"' in page
-    assert 'id="ai-sample-button"' not in page
+
+def test_provider_limits_fall_back_to_the_nlp_result():
+    visitor = make_visitor(FakeProvider(LLMError("rate_limited")))
+
+    result = visitor.post(URL, data=CONFIRMED).json()
+
+    assert result["fallback_reason"] == "rate_limited"
+    assert result["match_score"] == 52.5
+
+
+def test_daily_limit_covers_the_sample():
+    provider = FakeProvider(OUTPUT)
+    visitor = make_visitor(provider, ai_daily_limit=1)
+
+    reasons = [
+        visitor.post(URL, data=CONFIRMED).json()["fallback_reason"] for _ in range(2)
+    ]
+
+    assert reasons == [None, "daily_limit"]
+    assert len(provider.requests) == 1
+
+
+def test_workspace_offers_the_sample_only_when_ai_is_configured():
+    configured = make_visitor(FakeProvider(OUTPUT)).get("/screen").text
+
+    assert 'id="ai-sample-button"' in configured
+    assert 'id="ai-consent"' not in configured
+    assert 'id="ai-sample-button"' not in TestClient(app).get("/screen").text

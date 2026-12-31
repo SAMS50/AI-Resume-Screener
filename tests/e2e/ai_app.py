@@ -27,4 +27,7 @@ class ScriptedProvider(FakeProvider):
         return super().generate(request, timeout)
 
 
-app = create_app(Settings(_env_file=None), llm_provider=ScriptedProvider(OUTPUT))
+app = create_app(
+    Settings(_env_file=None, gemini_billing_confirmed=True),
+    llm_provider=ScriptedProvider(OUTPUT),
+)
