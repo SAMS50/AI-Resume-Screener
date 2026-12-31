@@ -1,4 +1,4 @@
-from app.services.scoring import ScreeningResult
+from rolefit.services.scoring import ScreeningResult
 
 STRONG_MATCH = 70
 PARTIAL_MATCH = 40

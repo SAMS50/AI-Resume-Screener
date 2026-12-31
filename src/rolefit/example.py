@@ -4,9 +4,9 @@ from dataclasses import asdict
 
 from markupsafe import Markup, escape
 
-from app.services.scoring import SKILL_WEIGHT, TEXT_WEIGHT, screen_resume
-from app.services.skills import SKILL_REGEX, extract_skills
-from app.services.summarizer import summarize
+from rolefit.services.scoring import SKILL_WEIGHT, TEXT_WEIGHT, screen_resume
+from rolefit.services.skills import SKILL_REGEX, extract_skills
+from rolefit.services.summarizer import summarize
 
 SAMPLE_RESUME = """\
 Asha Example

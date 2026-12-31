@@ -6,9 +6,9 @@ from urllib.parse import urldefrag
 import pytest
 from fastapi.testclient import TestClient
 
-from app.example import SAMPLE_JOB, SAMPLE_RESUME
-from app.main import app
-from app.services.scoring import SKILL_WEIGHT, TEXT_WEIGHT
+from rolefit.example import SAMPLE_JOB, SAMPLE_RESUME
+from rolefit.main import app
+from rolefit.services.scoring import SKILL_WEIGHT, TEXT_WEIGHT
 
 PAGES = ("/", "/features", "/how-it-works", "/screen", "/about")
 
