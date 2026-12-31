@@ -1,0 +1,63 @@
+# API
+
+Interactive documentation is served at `/docs` (Swagger UI) and `/redoc`. The same contract is exported to [openapi.json](openapi.json).
+
+## POST /api/analyze
+
+Screens a resume against a job description. The request is a form, either `multipart/form-data` or, without a file, `application/x-www-form-urlencoded`.
+
+| Field | Required | Description |
+|---|---|---|
+| `job_description` | Yes | Plain text, up to 50,000 characters |
+| `resume_text` | One of the two | Plain text, up to 50,000 characters |
+| `resume_file` | One of the two | Text-based PDF, up to 5 MB |
+
+```bash
+curl http://127.0.0.1:8000/api/analyze \
+  -F "resume_text=Backend developer using Python and PostgreSQL." \
+  -F "job_description=Backend developer with Python, PostgreSQL and Docker."
+```
+
+```json
+{
+  "match_score": 66.7,
+  "matched_skills": ["Postgres", "Python"],
+  "missing_skills": ["Docker"],
+  "skill_coverage": 0.667,
+  "text_similarity": 0.669,
+  "scoring_mode": "hybrid",
+  "summary": "The resume shows relevant skills for this role, including Postgres and Python. However, it gives no evidence of Docker, which makes it a partial match.",
+  "summary_source": "rule_based"
+}
+```
+
+The two ratios are shortened here. If the job description has no recognized skills, `scoring_mode` is `text_similarity_only` and `skill_coverage` is `null`.
+
+## GET /health
+
+Returns `{"status": "ok"}` while the service is running.
+
+## Errors
+
+Every error has the same body, with a message that can be shown to the user:
+
+```json
+{"detail": "The uploaded file is not a PDF."}
+```
+
+| Status | Cause |
+|---|---|
+| 400 | The form could not be parsed |
+| 413 | A text, the PDF or the whole request is too large |
+| 415 | The uploaded file is not a PDF |
+| 422 | A text is missing or unreadable, both resume fields were sent, or the PDF is damaged, locked or image-only |
+| 429 | Too many requests; `Retry-After` gives the seconds to wait |
+| 500 | Unexpected failure |
+
+## Response headers
+
+`X-Request-ID` identifies the request in the server logs. `Server-Timing` gives the processing time in milliseconds.
+
+## Changing the API
+
+Run `python scripts/export_openapi.py` and commit the result. A test fails when `openapi.json` no longer matches the application.
