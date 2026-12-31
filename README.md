@@ -4,7 +4,7 @@ RoleFit compares a resume with a job description and returns a match score, the 
 
 **Live demo:** https://ai-resume-screener-4rsx.onrender.com (on a free plan, so the first visit after a quiet period can take about a minute)
 
-![RoleFit landing page](docs/landing.png)
+![RoleFit homepage](docs/home.png)
 
 ![Screening workspace showing the built-in sample](docs/workspace.png)
 
@@ -17,6 +17,8 @@ RoleFit compares a resume with a job description and returns a match score, the 
 - Rule-based summary, with no API key or external service needed
 
 Built with Python, FastAPI, PyMuPDF, scikit-learn, Jinja2 and plain HTML, CSS and JavaScript.
+
+The examples on the product pages are computed by the scoring engine from the built-in fictional sample. Animations are switched off for visitors who prefer reduced motion.
 
 ## Setup
 
@@ -32,7 +34,7 @@ python -m venv .venv
 
 On macOS or Linux, use `.venv/bin/python` instead of `.\.venv\Scripts\python.exe`.
 
-Open http://127.0.0.1:8000/screen, select **Use sample** or enter your own resume and job description, then select **Analyze**.
+Open http://127.0.0.1:8000/screen, select **Use sample** or enter your own resume and job description, then select **Analyze resume**.
 
 Run the tests with:
 
@@ -44,7 +46,9 @@ Run the tests with:
 
 | Endpoint | Purpose |
 | --- | --- |
-| `GET /` | Landing page |
+| `GET /` | Homepage |
+| `GET /features` | What each part of a result shows |
+| `GET /how-it-works` | Three-step walkthrough |
 | `GET /screen` | Screening workspace |
 | `GET /about` | Scoring methodology and privacy |
 | `GET /health` | Health check |
