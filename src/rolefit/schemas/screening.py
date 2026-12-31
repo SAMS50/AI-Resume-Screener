@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -116,3 +117,20 @@ class EnhancedScreeningResponse(EvidenceScreeningResponse):
     fallback_reason: FallbackReason | None = Field(
         description="Why the AI analysis is missing"
     )
+
+
+class SampleScreeningResponse(EnhancedScreeningResponse):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                **SCREENING_EXAMPLE,
+                "evidence": [EVIDENCE_EXAMPLE],
+                "analysis_source": "nlp_and_llm",
+                "ai_analysis": AI_ANALYSIS_EXAMPLE,
+                "fallback_reason": None,
+                "recorded_on": "2026-12-31",
+            }
+        }
+    )
+
+    recorded_on: date = Field(description="When the AI provider gave this answer")

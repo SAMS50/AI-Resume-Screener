@@ -18,6 +18,7 @@ const placeholder = document.getElementById("results-placeholder");
 const placeholderTitle = document.getElementById("placeholder-title");
 
 const AI_FALLBACK_NOTES = {
+  client_limit: "You have reached the daily number of AI analyses per visitor.",
   daily_limit: "Today's limit for AI analysis has been reached.",
   no_evidence: "No resume passage relates to the job description, so there was nothing for the AI to analyze.",
   rate_limited: "The AI service is busy.",
@@ -110,15 +111,15 @@ function buildRequestBody() {
   return body;
 }
 
-async function requestAnalysis(signal) {
+function requestAnalysis(signal) {
   const path = aiConsent?.checked ? "/api/analyze/enhanced" : "/api/analyze/evidence";
+  return fetchResult(path, { method: "POST", body: buildRequestBody(), signal });
+}
+
+async function fetchResult(path, options) {
   let response;
   try {
-    response = await fetch(path, {
-      method: "POST",
-      body: buildRequestBody(),
-      signal,
-    });
+    response = await fetch(path, options);
   } catch (error) {
     if (error.name === "AbortError") throw error;
     throw new Error("Could not reach the server. Check that it is running and try again.");
@@ -186,8 +187,9 @@ function createElement(tag, text) {
   return element;
 }
 
-function renderAiAnalysis({ ai_analysis: analysis, fallback_reason: reason }) {
-  document.getElementById("source-tag").textContent = analysis ? "NLP + AI" : "NLP";
+function renderAiAnalysis({ ai_analysis: analysis, fallback_reason: reason, recorded_on: recordedOn }) {
+  const sourceName = analysis ? "NLP + AI" : "NLP";
+  document.getElementById("source-tag").textContent = recordedOn ? "Fictional sample" : sourceName;
   document.getElementById("ai-analysis").hidden = !analysis;
   const note = document.getElementById("ai-note");
   note.hidden = !reason;
@@ -207,7 +209,10 @@ function renderAiAnalysis({ ai_analysis: analysis, fallback_reason: reason }) {
   const unmet = analysis.unmet_requirements.map((text) => createElement("li", text));
   document.getElementById("ai-unmet-list").replaceChildren(...unmet);
   document.getElementById("ai-unmet").hidden = unmet.length === 0;
-  document.getElementById("ai-provider").textContent = analysis.provider;
+  const recordedDate = recordedOn && new Date(recordedOn).toLocaleDateString("en", { dateStyle: "long", timeZone: "UTC" });
+  document.getElementById("ai-origin").textContent = recordedDate
+    ? `Recorded from ${analysis.provider} on ${recordedDate} for this fictional resume`
+    : `Written by ${analysis.provider}`;
 }
 
 function renderEvidence(evidence) {
@@ -251,23 +256,25 @@ function renderResult(result) {
   }
 }
 
-form.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  showResults(false);
-  const inputError = findInputError();
-  showError(inputError);
-  if (inputError) return;
-
+async function showAnalysis(requestResult) {
   const request = new AbortController();
   currentRequest = request;
   setLoading(true);
   try {
-    renderResult(await requestAnalysis(request.signal));
+    renderResult(await requestResult(request.signal));
   } catch (error) {
     if (error.name !== "AbortError") showError(error.message);
   } finally {
     if (currentRequest === request) setLoading(false);
   }
+}
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  showResults(false);
+  const inputError = findInputError();
+  showError(inputError);
+  if (!inputError) showAnalysis(requestAnalysis);
 });
 
 form.addEventListener("reset", () => {
@@ -280,10 +287,16 @@ form.addEventListener("reset", () => {
   setTimeout(updateResumeInput);
 });
 
-document.getElementById("sample-button").addEventListener("click", () => {
+function fillSample() {
   form.reset();
   resumeText.value = sample.resume;
   jobDescription.value = sample.job;
+}
+
+document.getElementById("sample-button").addEventListener("click", fillSample);
+document.getElementById("ai-sample-button")?.addEventListener("click", () => {
+  fillSample();
+  showAnalysis((signal) => fetchResult("/api/analyze/sample", { signal }));
 });
 
 for (const option of form.elements["resume-source"]) {
