@@ -56,13 +56,14 @@ any failure -> NLP result with fallback_reason
 
 - The quote must appear word for word in the passage it cites.
 - Every skill, number and other factual word in the claim must be in the quote.
-- A nearby "no", "learning" or similar word must be kept in the claim.
+- Sentences about missing experience, learning or plans are never strengths. Limiting words such as "assisted" must be kept in the claim.
+- The related job requirement, `job_need`, must be copied from the job description and share a skill or factual word with the quote. If not, only that link is left out.
 - Hiring verdicts are rejected.
-- An unmet requirement must be copied from the job description and must not match a skill found in the resume.
+- An unmet requirement must be copied from the job description and must not match a skill found in the resume. A resume that says "no experience with Kubernetes" therefore hides a correct finding ([#17](https://github.com/SAMS50/AI-Resume-Screener/issues/17)).
 
 These checks compare words, not meaning. A quote such as "reported to the manager who led the team" still supports "leading the team", so readers see each quote next to its claim. Fair paraphrases can be rejected.
 
-**Prompt injection.** Resume and job text is sent as JSON data, separate from the instructions, and the model has no tools. Passages that address a model are left out. The patterns catch common wording only, so the real safeguard is that output is validated, verified and shown as plain text.
+**Prompt injection.** Resume and job text is sent as JSON data, separate from the instructions, and the model has no tools. Passages that address a model are left out. The patterns catch common wording only. A planted sentence they miss can serve as a genuine quote, so a model that repeats it would pass verification ([#18](https://github.com/SAMS50/AI-Resume-Screener/issues/18)). It still could not change the score, and readers see the quote.
 
 **Availability.** AI analysis needs `AI_ANALYSIS_ENABLED`, an API key and `GEMINI_BILLING_CONFIRMED`. It also answers only requests from the same computer. The daily limit is held in memory and resets on restart, so it cannot protect a public deployment. Public use has to wait for a stored counter and accounts. The limit counts analyses, each of which can take up to three billable calls.
 

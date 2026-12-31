@@ -25,6 +25,10 @@ CI runs all three suites on every pull request. They use a scripted AI provider 
 RUN_LIVE_AI_TESTS=1 pytest tests/smoke -s   # needs GEMINI_API_KEY
 ```
 
+## Recorded Gemini answers
+
+`tests/integration/test_recorded_responses.py` replays 14 answers that `gemini-3.5-flash-lite` gave for seven fictional resumes on 31 December 2026, half of them with an earlier prompt. Each finding has a verdict reviewed by hand. The sample is too small to estimate accuracy.
+
 ## Retrieval quality
 
 `tests/integration/test_retrieval_quality.py` checks the top three passages against fictional resumes with labelled answers:
