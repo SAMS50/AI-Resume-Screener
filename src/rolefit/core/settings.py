@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -12,3 +12,19 @@ class Settings(BaseSettings):
     # Number of trusted proxies that append to X-Forwarded-For. Zero ignores the
     # header, because clients can send any value they like.
     trusted_proxy_hops: int = Field(default=0, ge=0)
+
+    ai_analysis_enabled: bool = False
+    ai_daily_limit: int = Field(default=20, ge=0)
+    gemini_api_key: SecretStr = SecretStr("")
+    gemini_model: str = "gemini-3.5-flash-lite"
+    # An API key does not reveal its billing status. Without billing, Google may use
+    # submitted text to improve its products and have people read it.
+    gemini_billing_confirmed: bool = False
+
+    @property
+    def can_use_gemini(self) -> bool:
+        return (
+            self.ai_analysis_enabled
+            and self.gemini_billing_confirmed
+            and bool(self.gemini_api_key.get_secret_value())
+        )
