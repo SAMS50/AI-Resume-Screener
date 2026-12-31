@@ -18,7 +18,6 @@ const placeholder = document.getElementById("results-placeholder");
 const placeholderTitle = document.getElementById("placeholder-title");
 
 const AI_FALLBACK_NOTES = {
-  client_limit: "You have reached the daily number of AI analyses per visitor.",
   daily_limit: "Today's limit for AI analysis has been reached.",
   no_evidence: "No resume passage relates to the job description, so there was nothing for the AI to analyze.",
   rate_limited: "The AI service is busy.",
@@ -113,13 +112,19 @@ function buildRequestBody() {
 
 function requestAnalysis(signal) {
   const path = aiConsent?.checked ? "/api/analyze/enhanced" : "/api/analyze/evidence";
-  return fetchResult(path, { method: "POST", body: buildRequestBody(), signal });
+  return postForm(path, buildRequestBody(), signal);
 }
 
-async function fetchResult(path, options) {
+function requestSampleAnalysis(signal) {
+  const body = new FormData();
+  body.append("is_eligible", "true");
+  return postForm("/api/analyze/sample", body, signal);
+}
+
+async function postForm(path, body, signal) {
   let response;
   try {
-    response = await fetch(path, options);
+    response = await fetch(path, { method: "POST", body, signal });
   } catch (error) {
     if (error.name === "AbortError") throw error;
     throw new Error("Could not reach the server. Check that it is running and try again.");
@@ -187,9 +192,8 @@ function createElement(tag, text) {
   return element;
 }
 
-function renderAiAnalysis({ ai_analysis: analysis, fallback_reason: reason, recorded_on: recordedOn }) {
-  const sourceName = analysis ? "NLP + AI" : "NLP";
-  document.getElementById("source-tag").textContent = recordedOn ? "Fictional sample" : sourceName;
+function renderAiAnalysis({ ai_analysis: analysis, fallback_reason: reason }) {
+  document.getElementById("source-tag").textContent = analysis ? "NLP + AI" : "NLP";
   document.getElementById("ai-analysis").hidden = !analysis;
   const note = document.getElementById("ai-note");
   note.hidden = !reason;
@@ -209,10 +213,7 @@ function renderAiAnalysis({ ai_analysis: analysis, fallback_reason: reason, reco
   const unmet = analysis.unmet_requirements.map((text) => createElement("li", text));
   document.getElementById("ai-unmet-list").replaceChildren(...unmet);
   document.getElementById("ai-unmet").hidden = unmet.length === 0;
-  const recordedDate = recordedOn && new Date(recordedOn).toLocaleDateString("en", { dateStyle: "long", timeZone: "UTC" });
-  document.getElementById("ai-origin").textContent = recordedDate
-    ? `Recorded from ${analysis.provider} on ${recordedDate} for this fictional resume`
-    : `Written by ${analysis.provider}`;
+  document.getElementById("ai-provider").textContent = analysis.provider;
 }
 
 function renderEvidence(evidence) {
@@ -256,12 +257,13 @@ function renderResult(result) {
   }
 }
 
-async function showAnalysis(requestResult) {
+async function showAnalysis(requestResult, tagPrefix = "") {
   const request = new AbortController();
   currentRequest = request;
   setLoading(true);
   try {
     renderResult(await requestResult(request.signal));
+    document.getElementById("source-tag").prepend(tagPrefix);
   } catch (error) {
     if (error.name !== "AbortError") showError(error.message);
   } finally {
@@ -295,8 +297,14 @@ function fillSample() {
 
 document.getElementById("sample-button").addEventListener("click", fillSample);
 document.getElementById("ai-sample-button")?.addEventListener("click", () => {
+  const eligible = document.getElementById("ai-eligible");
+  if (!eligible.checked) {
+    showError("Confirm your age and location to run the AI sample.");
+    return;
+  }
   fillSample();
-  showAnalysis((signal) => fetchResult("/api/analyze/sample", { signal }));
+  eligible.checked = true;
+  showAnalysis(requestSampleAnalysis, "Fictional sample, ");
 });
 
 for (const option of form.elements["resume-source"]) {

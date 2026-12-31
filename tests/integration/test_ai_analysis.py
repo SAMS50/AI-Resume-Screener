@@ -21,6 +21,7 @@ GOOD_OUTPUT = make_output((*SKILLS_CLAIM, SKILLS_QUOTE), unmet=(UNMET,), need=NE
 
 
 def make_client(provider: FakeProvider | None, client=LOCAL, **settings) -> TestClient:
+    settings = {"gemini_billing_confirmed": True} | settings
     app = create_app(Settings(_env_file=None, **settings), llm_provider=provider)
     return TestClient(app, client=client)
 
@@ -200,6 +201,17 @@ def test_daily_limit_stops_further_calls():
 
     assert reasons == [None, None, "daily_limit"]
     assert len(provider.requests) == 2
+
+
+def test_submitted_text_is_never_sent_without_confirmed_billing():
+    provider = FakeProvider(GOOD_OUTPUT)
+    client = make_client(provider, gemini_billing_confirmed=False)
+
+    result = analyze(client)
+
+    assert result["fallback_reason"] == "unavailable"
+    assert provider.requests == []
+    assert 'id="ai-consent"' not in client.get("/screen").text
 
 
 def test_missing_configuration_falls_back():

@@ -1,15 +1,12 @@
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
-from rolefit.core.database import create_database_engine
 from rolefit.core.error_handlers import register_error_handlers
 from rolefit.core.limits import MAX_REQUEST_BYTES
 from rolefit.core.logging import configure_logging
-from rolefit.core.rate_limit import SlidingWindowLimiter
 from rolefit.core.settings import Settings
 from rolefit.llm.gemini import GeminiProvider
 from rolefit.llm.provider import LLMProvider
-from rolefit.llm.stored_usage import DatabaseDailyUsage
 from rolefit.llm.usage import InMemoryDailyUsage
 from rolefit.middlewares.request_context import RequestContextMiddleware
 from rolefit.middlewares.request_limits import (
@@ -28,8 +25,7 @@ def create_app(settings: Settings, llm_provider: LLMProvider | None = None) -> F
         version="1.2.0",
         description="Estimates how relevant a resume is to a job description.",
     )
-    app.state.trusted_proxy_hops = settings.trusted_proxy_hops
-    app.state.has_stored_usage = settings.has_database
+    app.state.is_billing_confirmed = settings.gemini_billing_confirmed
     app.state.ai_analyzer = _create_ai_analyzer(settings, llm_provider)
     app.mount("/static", StaticFiles(directory=pages.STATIC_DIR), name="static")
     app.include_router(pages.router)
@@ -56,16 +52,7 @@ def _create_ai_analyzer(
         provider = GeminiProvider(settings.gemini_api_key, settings.gemini_model)
     if provider is None:
         return None
-    limit = settings.ai_daily_limit
-    if settings.has_database:
-        engine = create_database_engine(settings.database_url.get_secret_value())
-        usage = DatabaseDailyUsage(engine, limit)
-    else:
-        usage = InMemoryDailyUsage(limit)
-    client_limiter = SlidingWindowLimiter(
-        settings.ai_daily_limit_per_client, window_seconds=24 * 60 * 60
-    )
-    return AIAnalyzer(provider, usage, client_limiter)
+    return AIAnalyzer(provider, InMemoryDailyUsage(settings.ai_daily_limit))
 
 
 app = create_app(Settings())

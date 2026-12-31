@@ -313,20 +313,29 @@
       }
     },
     "/api/analyze/sample": {
-      "get": {
+      "post": {
         "tags": [
           "Screening"
         ],
-        "summary": "Show an AI analysis of the fictional sample",
-        "description": "Replays an answer recorded from Gemini. No AI provider is called.\n\nThe answer goes through the same checks as a live one.",
-        "operationId": "show_sample_analysis_api_analyze_sample_get",
+        "summary": "Run a live AI analysis of the fictional sample",
+        "description": "Screens the built-in fictional resume. Accepts no resume or job description.\n\nIf the AI analysis fails, the response is still successful and `fallback_reason`\nsays why.",
+        "operationId": "analyze_sample_api_analyze_sample_post",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_analyze_sample_api_analyze_sample_post"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SampleScreeningResponse"
+                  "$ref": "#/components/schemas/EnhancedScreeningResponse"
                 }
               }
             }
@@ -508,6 +517,18 @@
         "type": "object",
         "title": "Body_analyze_api_analyze_post"
       },
+      "Body_analyze_sample_api_analyze_sample_post": {
+        "properties": {
+          "is_eligible": {
+            "type": "boolean",
+            "title": "Is Eligible",
+            "description": "Must be true to confirm being 18 or older and outside the EEA, Switzerland and the UK, as Google requires for its free tier",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "Body_analyze_sample_api_analyze_sample_post"
+      },
       "Body_analyze_with_ai_api_analyze_enhanced_post": {
         "properties": {
           "ai_consent": {
@@ -685,7 +706,6 @@
                 "enum": [
                   "unavailable",
                   "daily_limit",
-                  "client_limit",
                   "no_evidence",
                   "unsafe_input",
                   "unsupported"
@@ -954,189 +974,6 @@
           "detail"
         ],
         "title": "LegacyErrorResponse"
-      },
-      "SampleScreeningResponse": {
-        "properties": {
-          "match_score": {
-            "type": "number",
-            "maximum": 100.0,
-            "minimum": 0.0,
-            "title": "Match Score",
-            "description": "Relevance estimate in percent"
-          },
-          "matched_skills": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Matched Skills"
-          },
-          "missing_skills": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Missing Skills",
-            "description": "Job skills that were not detected in the submitted resume"
-          },
-          "skill_coverage": {
-            "anyOf": [
-              {
-                "type": "number",
-                "maximum": 1.0,
-                "minimum": 0.0
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Skill Coverage",
-            "description": "Null when no skills are recognized in the job description"
-          },
-          "text_similarity": {
-            "type": "number",
-            "maximum": 1.0,
-            "minimum": 0.0,
-            "title": "Text Similarity"
-          },
-          "scoring_mode": {
-            "type": "string",
-            "enum": [
-              "hybrid",
-              "text_similarity_only"
-            ],
-            "title": "Scoring Mode"
-          },
-          "summary": {
-            "type": "string",
-            "title": "Summary"
-          },
-          "summary_source": {
-            "type": "string",
-            "const": "rule_based",
-            "title": "Summary Source"
-          },
-          "evidence": {
-            "items": {
-              "$ref": "#/components/schemas/EvidenceItem"
-            },
-            "type": "array",
-            "title": "Evidence",
-            "description": "Up to three passages, most relevant first"
-          },
-          "analysis_source": {
-            "type": "string",
-            "enum": [
-              "nlp",
-              "nlp_and_llm"
-            ],
-            "title": "Analysis Source"
-          },
-          "ai_analysis": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/AIAnalysisResult"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Null when only the NLP result is available"
-          },
-          "fallback_reason": {
-            "anyOf": [
-              {
-                "type": "string",
-                "enum": [
-                  "unavailable",
-                  "daily_limit",
-                  "client_limit",
-                  "no_evidence",
-                  "unsafe_input",
-                  "unsupported"
-                ]
-              },
-              {
-                "type": "string",
-                "enum": [
-                  "rate_limited",
-                  "timeout",
-                  "provider_error",
-                  "invalid_response"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Fallback Reason",
-            "description": "Why the AI analysis is missing"
-          },
-          "recorded_on": {
-            "type": "string",
-            "format": "date",
-            "title": "Recorded On",
-            "description": "When the AI provider gave this answer"
-          }
-        },
-        "type": "object",
-        "required": [
-          "match_score",
-          "matched_skills",
-          "missing_skills",
-          "skill_coverage",
-          "text_similarity",
-          "scoring_mode",
-          "summary",
-          "summary_source",
-          "evidence",
-          "analysis_source",
-          "ai_analysis",
-          "fallback_reason",
-          "recorded_on"
-        ],
-        "title": "SampleScreeningResponse",
-        "example": {
-          "ai_analysis": {
-            "model": "gemini-3.5-flash-lite",
-            "provider": "Google Gemini",
-            "strengths": [
-              {
-                "claim": "The resume describes a backend developer using Python.",
-                "job_need": "Backend developer with Python",
-                "quote": "Backend developer using Python"
-              }
-            ],
-            "unmet_requirements": [
-              "Docker"
-            ]
-          },
-          "analysis_source": "nlp_and_llm",
-          "evidence": [
-            {
-              "matched_skills": [
-                "Postgres",
-                "Python"
-              ],
-              "relevance": 0.952,
-              "text": "Backend developer using Python and PostgreSQL."
-            }
-          ],
-          "match_score": 66.7,
-          "matched_skills": [
-            "Postgres",
-            "Python"
-          ],
-          "missing_skills": [
-            "Docker"
-          ],
-          "recorded_on": "2026-12-31",
-          "scoring_mode": "hybrid",
-          "skill_coverage": 0.667,
-          "summary": "The resume shows relevant skills for this role, including Postgres and Python. However, it gives no evidence of Docker, which makes it a partial match.",
-          "summary_source": "rule_based",
-          "text_similarity": 0.669
-        }
       },
       "ScreeningResponse": {
         "properties": {

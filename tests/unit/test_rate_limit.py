@@ -38,10 +38,3 @@ def test_idle_keys_are_forgotten():
     limiter.hit("active")
 
     assert set(limiter._hits) == {"active"}
-
-
-def test_zero_limit_blocks_every_request():
-    limiter = SlidingWindowLimiter(0)
-
-    assert limiter.hit("client") == 60
-    assert limiter.hit("client") == 60

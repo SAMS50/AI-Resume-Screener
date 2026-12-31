@@ -365,6 +365,19 @@ tr:nth-child(2) td:first-child::before {
   margin: 0;
 }
 
+.ai-demo label {
+  display: block;
+  margin-top: 6px;
+}
+
+.ai-demo input {
+  width: 16px;
+  height: 16px;
+  margin: 0 6px 0 0;
+  vertical-align: -3px;
+  accent-color: var(--forest);
+}
+
 .ai-demo button {
   flex: none;
 }

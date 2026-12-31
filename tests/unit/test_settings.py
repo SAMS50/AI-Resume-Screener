@@ -5,7 +5,6 @@ from rolefit.core.settings import Settings
 READY = {
     "ai_analysis_enabled": True,
     "gemini_api_key": "test-key-value",
-    "gemini_billing_confirmed": True,
 }
 
 
@@ -23,7 +22,6 @@ def test_gemini_needs_every_safeguard():
     [
         {"ai_analysis_enabled": False},
         {"gemini_api_key": ""},
-        {"gemini_billing_confirmed": False},
     ],
 )
 def test_one_missing_safeguard_keeps_gemini_off(change):

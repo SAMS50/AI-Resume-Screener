@@ -4,10 +4,8 @@ from dataclasses import dataclass, field
 from typing import Literal
 
 from pydantic import ValidationError
-from sqlalchemy.exc import SQLAlchemyError
 
 from rolefit.core.logging import LOGGER_NAME
-from rolefit.core.rate_limit import SlidingWindowLimiter
 from rolefit.llm.privacy import find_name_terms, remove_personal_details
 from rolefit.llm.prompt import build_request, contains_injection
 from rolefit.llm.provider import FailureReason, LLMError, LLMProvider
@@ -26,14 +24,7 @@ PASSAGE_COUNT = 5
 MAX_JOB_LENGTH = 6_000
 
 FallbackReason = (
-    Literal[
-        "unavailable",
-        "daily_limit",
-        "client_limit",
-        "no_evidence",
-        "unsafe_input",
-        "unsupported",
-    ]
+    Literal["unavailable", "daily_limit", "no_evidence", "unsafe_input", "unsupported"]
     | FailureReason
 )
 
@@ -65,21 +56,16 @@ class AnalysisUnavailableError(Exception):
 class AIAnalyzer:
     provider: LLMProvider
     usage: DailyUsage
-    client_limiter: SlidingWindowLimiter | None = None
     retry_policy: RetryPolicy = field(default_factory=RetryPolicy)
 
     def analyze(
-        self,
-        resume_text: str,
-        job_description: str,
-        result: ScreeningResult,
-        client: str = "local",
+        self, resume_text: str, job_description: str, result: ScreeningResult
     ) -> AIAnalysis:
         """Return verified findings, or raise AnalysisUnavailableError."""
         started = time.perf_counter()
         outcome = "completed"
         try:
-            return self._analyze(resume_text, job_description, result, client)
+            return self._analyze(resume_text, job_description, result)
         except AnalysisUnavailableError as error:
             outcome = error.reason
             raise
@@ -89,18 +75,15 @@ class AIAnalyzer:
             logger.info("ai analysis", extra={"fields": fields})
 
     def _analyze(
-        self,
-        resume_text: str,
-        job_description: str,
-        result: ScreeningResult,
-        client: str,
+        self, resume_text: str, job_description: str, result: ScreeningResult
     ) -> AIAnalysis:
         job = remove_personal_details(job_description)[:MAX_JOB_LENGTH]
         if contains_injection(job):
             raise AnalysisUnavailableError("unsafe_input")
         passages = _select_passages(resume_text, job_description)
 
-        self._reserve_usage(client)
+        if not self.usage.reserve():
+            raise AnalysisUnavailableError("daily_limit")
         request = build_request(passages, job, result)
         try:
             output = generate_with_retry(self.provider, request, self.retry_policy)
@@ -134,18 +117,6 @@ class AIAnalyzer:
         if not analysis.strengths and not analysis.unmet_requirements:
             raise AnalysisUnavailableError("unsupported")
         return analysis
-
-    def _reserve_usage(self, client: str) -> None:
-        # One visitor must not be able to use up the limit shared by everyone.
-        if self.client_limiter and self.client_limiter.hit(client):
-            raise AnalysisUnavailableError("client_limit")
-        try:
-            is_allowed = self.usage.reserve()
-        except SQLAlchemyError:
-            # Without a working count, no paid call is made.
-            raise AnalysisUnavailableError("unavailable") from None
-        if not is_allowed:
-            raise AnalysisUnavailableError("daily_limit")
 
 
 def _select_passages(resume_text: str, job_description: str) -> list[str]:
