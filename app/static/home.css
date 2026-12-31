@@ -63,10 +63,6 @@
   margin-top: 32px;
 }
 
-.hero .hint {
-  margin: 20px 0 0;
-}
-
 /* The preview is sized in em, so it scales with the viewport as one piece. */
 .stage {
   position: relative;
@@ -212,10 +208,6 @@
 
   .hero .button {
     animation-delay: 260ms;
-  }
-
-  .hero .hint {
-    animation-delay: 340ms;
   }
 
   .stage .sheet,

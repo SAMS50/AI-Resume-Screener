@@ -165,7 +165,7 @@ function renderBreakdown(result) {
 
   const jobSkillCount = result.matched_skills.length + result.missing_skills.length;
   document.getElementById("mode-note").textContent = isHybrid
-    ? `Skill coverage: ${result.matched_skills.length} of ${jobSkillCount} job skills detected. Text similarity compares the wording of both documents.`
+    ? `${result.matched_skills.length} of ${jobSkillCount} job skills detected.`
     : "No known skills were recognized in the job description, so only text similarity was used.";
 }
 

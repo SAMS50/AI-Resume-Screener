@@ -5,14 +5,12 @@
 {% block content %}
 <div class="container page-head">
   <h1>See exactly what drives each score</h1>
-  <p class="lead">The examples on this page are RoleFit's actual output for one fictional resume and job description.</p>
 </div>
 
 <section class="container feature">
   <div>
     <h2>Resume parsing</h2>
-    <p>Paste the text or upload a PDF of up to 5 MB. RoleFit reads the text from every page and picks out the skills it recognizes, even when they are written differently.</p>
-    <p class="hint">Scanned or image-only PDFs are not supported.</p>
+    <p>RoleFit reads pasted text or a PDF and picks out the skills, even when they are written differently.</p>
   </div>
   <figure class="visual visual-sheet">
     <div class="sheet">{{ example.resume_html }}</div>
@@ -23,7 +21,7 @@
 <section class="container feature feature-reverse">
   <div>
     <h2>Skill matching</h2>
-    <p>Skills found in both texts are matches. Skills found only in the job description are possible gaps, worth asking about before drawing a conclusion.</p>
+    <p>See what the resume and the job share, and which gaps are worth asking about.</p>
   </div>
   <figure class="venn">
     <div class="venn-labels" aria-hidden="true"><span>Resume</span><span>Both</span><span>Job</span></div>
@@ -38,7 +36,7 @@
 <section class="container feature-pair">
   <div class="panel panel-forest">
     <h2>Explainable scoring</h2>
-    <p>Skill coverage carries 75% of the score and text similarity 25%. Every result shows the points each one added.</p>
+    <p>Every result shows what added up to the score.</p>
     <p class="big-number">{{ example.match_score }}<span> of 100</span></p>
     <div class="points-bar" aria-hidden="true">
       <div style="width: {{ example.coverage_points }}%"></div>
@@ -51,7 +49,7 @@
   </div>
   <div class="panel panel-sage">
     <h2>Candidate summaries</h2>
-    <p>Each result comes with a short summary written from the score and skill lists alone, with nothing assumed about the candidate.</p>
+    <p>The key points of each comparison in a few sentences.</p>
     <blockquote>{{ example.summary }}</blockquote>
   </div>
 </section>

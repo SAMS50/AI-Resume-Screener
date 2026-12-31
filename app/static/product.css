@@ -183,6 +183,26 @@ blockquote {
   line-height: 1.35;
 }
 
+.about-notes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  padding-top: 56px;
+}
+
+.about-notes > div {
+  padding-right: 40px;
+}
+
+.about-notes h2 {
+  font-size: 1.625rem;
+}
+
+.about-notes p {
+  margin: 12px 0 0;
+  color: var(--muted);
+}
+
 .closing {
   display: flex;
   flex-wrap: wrap;
@@ -240,11 +260,6 @@ blockquote {
   content: "Step " counter(step);
 }
 
-.walkthrough li > p {
-  margin: 8px 0 0;
-  color: var(--muted);
-}
-
 .mini-drop {
   position: absolute;
   right: 20px;
@@ -278,6 +293,7 @@ blockquote {
   .feature,
   .feature-reverse,
   .feature-pair,
+  .about-notes,
   .walkthrough {
     grid-template-columns: minmax(0, 1fr);
     gap: 28px;
@@ -293,6 +309,10 @@ blockquote {
 
   .visual-sheet {
     padding: 28px 24px 0;
+  }
+
+  .about-notes > div {
+    padding-right: 0;
   }
 
   .panel {
