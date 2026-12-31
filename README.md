@@ -9,12 +9,14 @@ RoleFit compares a resume with a job description and returns a match score, the 
 - Match score with a visible breakdown
 - Two-to-three sentence summary generated from the results
 - Related resume passages, quoted word for word
-- Optional AI analysis with Google Gemini, off by default and limited to local use for now
-- No account or resume storage, and no API key needed for the standard analysis
+- Optional AI analysis with Google Gemini, off by default
+- Optional accounts with admin and user roles, and an API for managing job descriptions
+- No resume storage, and no account, database or API key needed for the standard analysis
 
 ## Tech Stack
 
-- **Backend:** Python, FastAPI, Scikit-learn, PyMuPDF
+- **Backend:** Python, FastAPI, Scikit-learn, PyMuPDF, SQLAlchemy
+- **Database (optional):** PostgreSQL, or SQLite for local use
 - **Frontend:** Jinja2, HTML, CSS, JavaScript
 
 ## Getting Started
@@ -58,6 +60,7 @@ See [testing](docs/testing.md) for the separate suites and coverage.
 
 - [API reference](docs/api.md) and [OpenAPI specification](docs/openapi.json)
 - [Architecture](docs/architecture.md)
+- [Accounts and database](docs/database.md)
 - [Configuration](.env.example)
 
 ## Limitations
@@ -68,6 +71,7 @@ See [testing](docs/testing.md) for the separate suites and coverage.
 - Text similarity compares words, not meaning.
 - AI findings are checked by comparing words, so a wrong claim can still pass. See [architecture](docs/architecture.md#ai-analysis).
 - Scanned or image-only PDFs are not supported.
+- Accounts have no email verification or password reset, and no pages yet.
 - Rate limits are kept in memory, so they reset on restart and are not shared between instances.
 
 ## Screenshots

@@ -5,13 +5,14 @@ RoleFit is a single FastAPI application that serves both the pages and the API.
 | Package | Responsibility |
 |---|---|
 | `routes/` | HTTP endpoints and pages, without business logic |
-| `services/` | Input validation, PDF parsing, skill extraction, scoring and summaries |
+| `services/` | Input validation, PDF parsing, skill extraction, scoring, summaries, accounts and jobs |
+| `models/`, `dao/` | Database tables and the queries on them |
 | `rag/` | Resume chunking and evidence retrieval |
 | `llm/` | Provider interface, Gemini client, retries, prompt, privacy filter and verification |
-| `dependencies/` | Reads the submitted form and decides who may use AI analysis |
+| `dependencies/` | Reads the submitted form, identifies the user and checks roles and AI access |
 | `schemas/` | Response models and documented errors |
 | `middlewares/` | Request IDs, logging, limits and security headers |
-| `core/` | Settings, limits, exceptions and logging setup |
+| `core/` | Settings, limits, exceptions, logging, database connection, passwords and tokens |
 
 Routes depend on `services/` and `rag/`, which never import routes or middleware. Only `main.py` knows which AI provider is used.
 
@@ -65,7 +66,7 @@ These checks compare words, not meaning. A quote such as "reported to the manage
 
 **Prompt injection.** Resume and job text is sent as JSON data, separate from the instructions, and the model has no tools. Passages that address a model are left out. The patterns catch common wording only. A planted sentence they miss can serve as a genuine quote, so a model that repeats it would pass verification ([#18](https://github.com/SAMS50/AI-Resume-Screener/issues/18)). It still could not change the score, and readers see the quote.
 
-**Availability.** AI analysis needs `AI_ANALYSIS_ENABLED`, an API key and `GEMINI_BILLING_CONFIRMED`. It also answers only requests from the same computer. The daily limit is held in memory and resets on restart, so it cannot protect a public deployment. Public use has to wait for a stored counter and accounts. The limit counts analyses, each of which can take up to three billable calls.
+**Availability.** AI analysis needs `AI_ANALYSIS_ENABLED`, an API key and `GEMINI_BILLING_CONFIRMED`. With accounts, only signed-in users can use it, and the daily limit is stored in the database. Without accounts the limit is held in memory, so only requests from the same computer are answered. If usage cannot be counted, no call is made. The limit counts analyses, each of which can take up to three billable calls, and is shared by all users, so one user can use it up.
 
 ### Gemini data handling
 
@@ -76,9 +77,21 @@ Checked on 31 December 2026 against the [terms](https://ai.google.dev/gemini-api
 - **Storage:** the Interactions API keeps requests for 55 days on the paid tier unless `store` is `false`. RoleFit always sends `false`.
 - **Use:** the terms require users to be 18 or older, and Google's [use policy](https://policies.google.com/terms/generative-ai/use-policy) forbids automated employment decisions without human supervision.
 
+## Accounts and access
+
+Accounts are optional. Without `DATABASE_URL`, their endpoints return 503 and everything else works as before.
+
+- **Passwords** are hashed with Argon2id. Unknown accounts take the same path as known ones, so sign-in does not reveal which emails exist. Registration does, with a 409 response.
+- **Sessions** are signed tokens that expire after 60 minutes, kept in an `HttpOnly`, `Secure`, `SameSite=Lax` cookie. Signing out ends all sessions of the account.
+- **Roles** are read from the database on every request. Registration rejects a `role` field, and only the [command line](database.md#create-an-administrator) creates administrators.
+- **Ownership:** administrators reach only their own jobs, and users only published ones. Anything else returns 404, so its existence is not revealed.
+- **CSRF:** requests that change something need the `X-CSRF-Token` header, which is bound to the session. Sign-in and registration reject requests from other sites.
+- **Sign-in attempts** are limited to 5 per client and account and 20 per account in 15 minutes. Someone can therefore block an account for a while by guessing on purpose. The counts are in memory.
+
 ## Privacy
 
 - Resumes, job descriptions and results are processed in memory and never stored by the application.
+- With accounts, the database holds emails, password hashes, job descriptions and a daily count of AI analyses. Nothing links the count to a user.
 - Text leaves the application only for an AI analysis the user agreed to.
 - Logs contain the request ID, method, route pattern, status and duration. They leave out bodies, query strings, client addresses and exception messages.
 
