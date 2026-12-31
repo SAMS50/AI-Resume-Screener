@@ -1,17 +1,22 @@
-# AI Resume Screener
+# RoleFit
 
-Compares a resume with a job description and returns a match score, the matched and missing skills, and a short summary. It is an aid for reviewing resumes, not an automated hiring decision system.
+RoleFit compares a resume with a job description and returns a match score, the matched and undetected skills, and a short summary. It is an aid for reviewing resumes, not an automated hiring decision system.
 
-![Analysis result for the built-in sample](docs/screenshot.png)
+**Live demo:** https://ai-resume-screener-4rsx.onrender.com (on a free plan, so the first visit after a quiet period can take about a minute)
+
+![RoleFit landing page](docs/landing.png)
+
+![Screening workspace showing the built-in sample](docs/workspace.png)
 
 ## Features
 
+- Open to everyone, with no account or sign-up
 - Resume input as pasted text or a PDF of up to 5 MB
 - Skill extraction with alias handling, such as `K8s` for Kubernetes
 - Match score with a visible breakdown
 - Rule-based summary, with no API key or external service needed
 
-Built with Python, FastAPI, PyMuPDF, scikit-learn and plain HTML, CSS and JavaScript.
+Built with Python, FastAPI, PyMuPDF, scikit-learn, Jinja2 and plain HTML, CSS and JavaScript.
 
 ## Setup
 
@@ -27,7 +32,7 @@ python -m venv .venv
 
 On macOS or Linux, use `.venv/bin/python` instead of `.\.venv\Scripts\python.exe`.
 
-Open http://127.0.0.1:8000, select **Use sample** or enter your own resume and job description, then select **Analyze**.
+Open http://127.0.0.1:8000/screen, select **Use sample** or enter your own resume and job description, then select **Analyze**.
 
 Run the tests with:
 
@@ -35,11 +40,13 @@ Run the tests with:
 .\.venv\Scripts\python.exe -m pytest
 ```
 
-## API
+## Pages and API
 
 | Endpoint | Purpose |
 | --- | --- |
-| `GET /` | Web interface |
+| `GET /` | Landing page |
+| `GET /screen` | Screening workspace |
+| `GET /about` | Scoring methodology and privacy |
 | `GET /health` | Health check |
 | `POST /api/analyze` | Analyze a resume |
 | `GET /docs` | Interactive API documentation |
@@ -72,3 +79,4 @@ Skills come from a fixed vocabulary in [`app/services/skills.py`](app/services/s
 - Text similarity compares words, not meaning. With only two documents, TF-IDF behaves much like weighted word overlap.
 - The weights and the summary's strong, partial and weak labels are heuristics. They have not been validated against hiring outcomes.
 - Scanned or image-only PDFs are not supported.
+- There are no user accounts, and results are not saved.
