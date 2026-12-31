@@ -33,6 +33,22 @@ curl http://127.0.0.1:8000/api/analyze \
 
 The two ratios are shortened here. If the job description has no recognized skills, `scoring_mode` is `text_similarity_only` and `skill_coverage` is `null`.
 
+## POST /api/analyze/evidence
+
+Takes the same request and returns the same fields and errors as `/api/analyze`, plus `evidence`: up to three resume passages, most relevant first. The workspace page uses this endpoint.
+
+```json
+"evidence": [
+  {
+    "text": "Backend developer using Python and PostgreSQL.",
+    "relevance": 0.952,
+    "matched_skills": ["Postgres", "Python"]
+  }
+]
+```
+
+`text` is copied from the resume. `relevance` measures shared wording, not quality. The list is empty when nothing in the resume resembles the job description.
+
 ## GET /health
 
 Returns `{"status": "ok"}` while the service is running.

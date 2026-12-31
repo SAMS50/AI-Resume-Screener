@@ -16,3 +16,16 @@ pytest tests/e2e                         # HTTP requests to a running server
 The end-to-end suite starts its own server. Set `E2E_BASE_URL` to test one that is already running.
 
 CI runs all three suites on every pull request.
+
+## Retrieval quality
+
+`tests/integration/test_retrieval_quality.py` checks the top three passages against fictional resumes with labelled answers:
+
+| Cases | Recall | Precision |
+|---|---|---|
+| 12 used to choose the settings | 0.86 | 0.76 |
+| 5 written afterwards | 1.00 | 1.00 |
+
+The second group turned out to be easy: exact word matching scores the same on it. The sets are small and written by hand, so they guard against regressions and do not estimate accuracy on real resumes.
+
+The same tests check that every passage exists in the resume and contains the skills listed with it.

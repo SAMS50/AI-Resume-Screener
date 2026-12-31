@@ -8,6 +8,7 @@ RoleFit compares a resume with a job description and returns a match score, the 
 - Skill matching that recognizes common aliases, such as `K8s` for Kubernetes
 - Match score with a visible breakdown
 - Two-to-three sentence summary generated from the results
+- Related resume passages, quoted word for word
 - No account, API key or resume storage
 
 ## Tech Stack

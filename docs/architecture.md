@@ -6,11 +6,13 @@ RoleFit is a single FastAPI application that serves both the pages and the API.
 |---|---|
 | `routes/` | HTTP endpoints and pages, without business logic |
 | `services/` | Input validation, PDF parsing, skill extraction, scoring and summaries |
+| `rag/` | Resume chunking and evidence retrieval |
+| `dependencies/` | Reads and validates the submitted form for the routes |
 | `schemas/` | Response models and documented errors |
 | `middlewares/` | Request IDs, logging, limits and security headers |
 | `core/` | Settings, limits, exceptions and logging setup |
 
-Routes depend on services, and services never import routes or middleware.
+Routes depend on `services/` and `rag/`, which never import routes or middleware.
 
 ## Request flow
 
@@ -24,6 +26,16 @@ request
 ```
 
 Expected failures are raised as `AppError` subclasses and turned into `{"detail": ...}` in one place. Unexpected ones become a generic 500 response.
+
+## Evidence retrieval
+
+1. **Chunking** splits the resume at blank lines and bullets, keeps headings with the text below them, and cuts passages over 300 characters, between sentences where possible.
+2. **Deduplication** drops passages whose SHA-256 hash matches an earlier one, ignoring case and spacing.
+3. **Retrieval** ranks passages by TF-IDF cosine similarity to the job description and returns the top three above a minimum. Words are compared by their first five letters, and recognized skills count as extra terms, so "K8s" matches "Kubernetes".
+
+Passages are slices of the resume, never rewritten. They do not affect the score.
+
+Retrieval compares words, not meaning: "led a team of waiters" is not found for "supervise staff". See [testing](testing.md#retrieval-quality) for how it is measured.
 
 ## Privacy
 

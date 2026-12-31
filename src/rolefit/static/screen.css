@@ -322,6 +322,42 @@ tr:nth-child(2) td:first-child::before {
   background: #7fa58d;
 }
 
+.evidence {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.evidence summary {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.evidence ol {
+  display: grid;
+  gap: 12px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.evidence li {
+  padding-left: 12px;
+  border-left: 2px solid var(--forest);
+  font-size: 0.875rem;
+}
+
+.evidence q {
+  display: block;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.evidence li .hint {
+  font-size: 0.8125rem;
+}
+
 table ~ .hint {
   margin: 8px 0 0;
   font-size: 0.8125rem;

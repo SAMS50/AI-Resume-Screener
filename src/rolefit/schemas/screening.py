@@ -18,6 +18,11 @@ SCREENING_EXAMPLE = {
     ),
     "summary_source": "rule_based",
 }
+EVIDENCE_EXAMPLE = {
+    "text": "Backend developer using Python and PostgreSQL.",
+    "relevance": 0.952,
+    "matched_skills": ["Postgres", "Python"],
+}
 
 
 class ScreeningResponse(BaseModel):
@@ -39,3 +44,23 @@ class ScreeningResponse(BaseModel):
     scoring_mode: ScoringMode
     summary: str
     summary_source: Literal["rule_based"]
+
+
+class EvidenceItem(BaseModel):
+    text: str = Field(description="A passage copied from the resume")
+    relevance: float = Field(
+        ge=0, le=1, description="Word similarity to the job description"
+    )
+    matched_skills: list[str] = Field(description="Job skills found in this passage")
+
+
+class EvidenceScreeningResponse(ScreeningResponse):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {**SCREENING_EXAMPLE, "evidence": [EVIDENCE_EXAMPLE]}
+        }
+    )
+
+    evidence: list[EvidenceItem] = Field(
+        description="Up to three passages, most relevant first"
+    )
