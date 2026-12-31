@@ -23,3 +23,6 @@ uploads/
 # Test reports
 .coverage
 htmlcov/
+
+# Local databases
+*.db
