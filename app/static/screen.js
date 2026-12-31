@@ -13,6 +13,7 @@ const analyzeButton = document.getElementById("analyze-button");
 const loading = document.getElementById("loading");
 const errorMessage = document.getElementById("error");
 const results = document.getElementById("results");
+const placeholder = document.getElementById("results-placeholder");
 
 let currentRequest = null;
 
@@ -58,6 +59,11 @@ function handleFileDrop(event) {
 function showError(message) {
   errorMessage.textContent = message;
   errorMessage.hidden = !message;
+}
+
+function showResults(isVisible) {
+  results.hidden = !isVisible;
+  placeholder.hidden = isVisible;
 }
 
 function setLoading(isLoading) {
@@ -158,14 +164,16 @@ function renderResult(result) {
   const isHybrid = result.scoring_mode === "hybrid";
   renderSkills("matched-skills", result.matched_skills, isHybrid ? "None" : "Not compared");
   renderSkills("missing-skills", result.missing_skills, isHybrid ? "None" : "Not compared");
+  document.getElementById("matched-count").textContent = isHybrid ? result.matched_skills.length : "";
+  document.getElementById("missing-count").textContent = isHybrid ? result.missing_skills.length : "";
   renderBreakdown(result);
-  results.hidden = false;
+  showResults(true);
   results.focus();
 }
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
-  results.hidden = true;
+  showResults(false);
   const inputError = findInputError();
   showError(inputError);
   if (inputError) return;
@@ -187,7 +195,7 @@ form.addEventListener("reset", () => {
   currentRequest = null;
   setLoading(false);
   showError("");
-  results.hidden = true;
+  showResults(false);
   // The reset event fires before the fields are cleared.
   setTimeout(updateResumeInput);
 });
