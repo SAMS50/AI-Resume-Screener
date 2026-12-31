@@ -1,4 +1,14 @@
-from fastapi import FastAPI
+from dataclasses import asdict
+from typing import Annotated
+
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+
+from app.schemas import ErrorResponse, ScreeningResponse
+from app.services.parser import PdfError, extract_pdf_text, has_usable_text, is_pdf
+from app.services.scoring import screen_resume
+
+MAX_PDF_BYTES = 5 * 1024 * 1024
+MAX_TEXT_LENGTH = 50_000
 
 app = FastAPI(
     title="AI Resume Screener",
@@ -9,3 +19,44 @@ app = FastAPI(
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+# A regular function, so FastAPI runs the CPU-bound work in a thread pool.
+@app.post(
+    "/api/analyze",
+    responses={status: {"model": ErrorResponse} for status in (413, 415, 422)},
+)
+def analyze(
+    job_description: Annotated[str, Form()] = "",
+    resume_text: Annotated[str, Form()] = "",
+    resume_file: Annotated[UploadFile | None, File(description="PDF, 5 MB max")] = None,
+) -> ScreeningResponse:
+    if resume_file and resume_text.strip():
+        raise HTTPException(422, "Provide the resume as text or as a PDF, not both.")
+
+    resume = read_pdf_upload(resume_file) if resume_file else resume_text
+    validate_text("resume", resume)
+    validate_text("job description", job_description)
+
+    return ScreeningResponse(**asdict(screen_resume(resume, job_description)))
+
+
+def read_pdf_upload(upload: UploadFile) -> str:
+    data = upload.file.read(MAX_PDF_BYTES + 1)
+    if len(data) > MAX_PDF_BYTES:
+        raise HTTPException(413, "The PDF is larger than the 5 MB limit.")
+    if not is_pdf(data):
+        raise HTTPException(415, "The uploaded file is not a PDF.")
+    try:
+        return extract_pdf_text(data)
+    except PdfError as error:
+        raise HTTPException(422, str(error)) from error
+
+
+def validate_text(label: str, text: str) -> None:
+    if not has_usable_text(text):
+        raise HTTPException(422, f"The {label} does not contain any readable text.")
+    if len(text) > MAX_TEXT_LENGTH:
+        raise HTTPException(
+            413, f"The {label} is longer than {MAX_TEXT_LENGTH:,} characters."
+        )
