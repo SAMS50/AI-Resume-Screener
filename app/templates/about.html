@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Methodology | RoleFit{% endblock %}
+
+{% block content %}
+<article class="container prose">
+  <h1>How RoleFit scores a resume</h1>
+  <p class="lead">RoleFit uses fixed rules and word statistics. It does not use a language model, and identical inputs always produce identical results.</p>
+
+  <h2>Finding skills</h2>
+  <p>RoleFit looks for skills from a fixed vocabulary in both the resume and the job description. Different spellings count as one skill, so "K8s" is read as Kubernetes and "PostgreSQL" as Postgres. Similar names such as Java and JavaScript are kept apart.</p>
+  <p><strong>Matched skills</strong> appear in both texts. <strong>Undetected skills</strong> appear only in the job description. Undetected means the skill was not found in the text, not that the candidate lacks it.</p>
+
+  <h2>Calculating the score</h2>
+  <p class="formula">Match score = 100 × (0.75 × skill coverage + 0.25 × text similarity)</p>
+  <ul>
+    <li><strong>Skill coverage</strong> is the share of the job's detected skills that also appear in the resume. Each skill counts once, however often it is repeated.</li>
+    <li><strong>Text similarity</strong> compares the wording of the two texts. Each becomes a list of word weights (TF-IDF), and cosine similarity measures how closely the lists align.</li>
+  </ul>
+  <p>In the <a href="/">home page example</a>, {{ example.matched_skills|length }} of {{ example.matched_skills|length + example.missing_skills|length }} skills match, so coverage is {{ "%.1f"|format(100 * example.skill_coverage) }}%. Text similarity is {{ "%.1f"|format(100 * example.text_similarity) }}%. Together they give {{ example.match_score }}%.</p>
+
+  <h2>When no job skills are recognized</h2>
+  <p>If the job description contains no skills from the vocabulary, the score is based on text similarity alone. The result says so, and should be read with extra caution.</p>
+
+  <h2>Limitations</h2>
+  <ul>
+    <li>The 75/25 weights are a judgment call. They have not been validated against hiring outcomes.</li>
+    <li>Skills outside the vocabulary are not detected.</li>
+    <li>Keyword matching does not understand context or negation, so "no Java required" still counts as Java.</li>
+    <li>Text similarity compares words, not meaning.</li>
+    <li>Scanned or image-only PDFs are not supported.</li>
+  </ul>
+  <p>A score is a starting point for reading a resume, not a reason to accept or reject a candidate.</p>
+
+  <h2 id="privacy">Privacy</h2>
+  <p>Resumes and job descriptions are used only to produce the result you requested. RoleFit does not store them or write their contents to its logs. There are no accounts or tracking cookies.</p>
+
+  <p><a class="button" href="/screen">Analyze a resume</a></p>
+</article>
+{% endblock %}
