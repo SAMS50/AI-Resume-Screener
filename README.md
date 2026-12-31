@@ -9,12 +9,14 @@ RoleFit compares a resume with a job description and returns a match score, the 
 - Match score with a visible breakdown
 - Two-to-three sentence summary generated from the results
 - Related resume passages, quoted word for word
-- Optional AI analysis with Google Gemini, off by default and limited to local use for now
+- Optional AI analysis with Google Gemini that quotes the resume for every finding, with automatic fallback to the standard result
+- Recorded AI analysis of a fictional resume, because live AI is off in the demo
 - No account or resume storage, and no API key needed for the standard analysis
 
 ## Tech Stack
 
-- **Backend:** Python, FastAPI, Scikit-learn, PyMuPDF
+- **Backend:** Python, FastAPI, Scikit-learn, PyMuPDF, Pydantic
+- **AI (optional):** Google Gemini, with SQLAlchemy and PostgreSQL for the daily limit
 - **Frontend:** Jinja2, HTML, CSS, JavaScript
 
 ## Getting Started
@@ -58,7 +60,7 @@ See [testing](docs/testing.md) for the separate suites and coverage.
 
 - [API reference](docs/api.md) and [OpenAPI specification](docs/openapi.json)
 - [Architecture](docs/architecture.md)
-- [Configuration](.env.example)
+- [Deployment](docs/deployment.md) and [configuration](.env.example)
 
 ## Limitations
 
