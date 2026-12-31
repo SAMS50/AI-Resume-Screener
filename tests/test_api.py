@@ -34,6 +34,8 @@ def test_analyzes_pasted_resume():
     assert body["skill_coverage"] == pytest.approx(2 / 3)
     assert body["scoring_mode"] == "hybrid"
     assert 50 < body["match_score"] < 100
+    assert f"{body['match_score']:g}%" in body["summary"]
+    assert body["summary_source"] == "rule_based"
 
 
 def test_pdf_gives_same_result_as_pasted_text():

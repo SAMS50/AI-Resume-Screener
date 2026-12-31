@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 from app.services.scoring import ScoringMode
@@ -16,6 +18,8 @@ class ScreeningResponse(BaseModel):
     )
     text_similarity: float = Field(ge=0, le=1)
     scoring_mode: ScoringMode
+    summary: str
+    summary_source: Literal["rule_based"]
 
 
 class ErrorResponse(BaseModel):

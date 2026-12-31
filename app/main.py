@@ -6,6 +6,7 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from app.schemas import ErrorResponse, ScreeningResponse
 from app.services.parser import PdfError, extract_pdf_text, has_usable_text, is_pdf
 from app.services.scoring import screen_resume
+from app.services.summarizer import summarize
 
 MAX_PDF_BYTES = 5 * 1024 * 1024
 MAX_TEXT_LENGTH = 50_000
@@ -38,7 +39,10 @@ def analyze(
     validate_text("resume", resume)
     validate_text("job description", job_description)
 
-    return ScreeningResponse(**asdict(screen_resume(resume, job_description)))
+    result = screen_resume(resume, job_description)
+    return ScreeningResponse(
+        **asdict(result), summary=summarize(result), summary_source="rule_based"
+    )
 
 
 def read_pdf_upload(upload: UploadFile) -> str:
