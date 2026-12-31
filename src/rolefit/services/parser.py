@@ -2,14 +2,16 @@ import re
 
 import pymupdf
 
+from rolefit.core.exceptions import InvalidInputError
+
 PDF_SIGNATURE = b"%PDF-"
 
 # MuPDF would otherwise print its own diagnostics about damaged files.
 pymupdf.TOOLS.mupdf_display_errors(False)
 
 
-class PdfError(ValueError):
-    """The PDF cannot be used. The message is safe to show to the user."""
+class PdfError(InvalidInputError):
+    """The PDF cannot be used."""
 
 
 def is_pdf(data: bytes) -> bool:

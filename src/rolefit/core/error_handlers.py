@@ -1,0 +1,22 @@
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+
+from rolefit.core.exceptions import AppError
+
+
+def handle_app_error(request: Request, error: AppError) -> JSONResponse:
+    return JSONResponse({"detail": str(error)}, error.status_code)
+
+
+def handle_validation_error(
+    request: Request, error: RequestValidationError
+) -> JSONResponse:
+    # Names the fields only, so submitted values are never echoed back.
+    fields = sorted({str(item["loc"][-1]) for item in error.errors()})
+    return JSONResponse({"detail": f"Invalid value for: {', '.join(fields)}."}, 422)
+
+
+def register_error_handlers(app: FastAPI) -> None:
+    app.add_exception_handler(AppError, handle_app_error)
+    app.add_exception_handler(RequestValidationError, handle_validation_error)
