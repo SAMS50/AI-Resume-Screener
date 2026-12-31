@@ -50,7 +50,7 @@ Run the tests with:
 | `GET /features` | What each part of a result shows |
 | `GET /how-it-works` | Three-step walkthrough |
 | `GET /screen` | Screening workspace |
-| `GET /about` | Scoring methodology and privacy |
+| `GET /about` | Purpose, limits and privacy |
 | `GET /health` | Health check |
 | `POST /api/analyze` | Analyze a resume |
 | `GET /docs` | Interactive API documentation |

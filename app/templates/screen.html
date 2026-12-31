@@ -5,7 +5,6 @@
 {% block content %}
 <div class="container workspace">
   <h1>Screening workspace</h1>
-  <p class="intro">Add a resume and a job description to see what matches and what was not detected.</p>
 
   <div class="workspace-columns">
     <form id="screening-form" novalidate>
@@ -25,16 +24,15 @@
             <svg class="upload-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5M7.5 9.5L12 5l4.5 4.5M4 16v3.5h16V16"/></svg>
             <span id="file-name" class="file-name" aria-live="polite"></span>
             <span id="file-prompt"></span>
-            <span id="file-hint" class="hint">Text-based PDF, up to 5 MB. Scanned resumes are not supported.</span>
+            <span id="file-hint" class="hint">Text-based PDF, up to 5 MB</span>
           </label>
         </section>
 
         <section class="card" aria-labelledby="job-heading">
           <div class="card-header">
             <h2 id="job-heading">Job description</h2>
-            <span id="job-hint" class="hint">Include the skills required</span>
           </div>
-          <textarea id="job-description" aria-labelledby="job-heading" aria-describedby="job-hint" maxlength="50000" placeholder="Paste the job description here"></textarea>
+          <textarea id="job-description" aria-labelledby="job-heading" maxlength="50000" placeholder="Paste the job description here"></textarea>
         </section>
       </div>
 
@@ -53,7 +51,6 @@
         <circle cx="114" cy="60" r="46"/>
       </svg>
       <h2 id="placeholder-title">Your result will appear here</h2>
-      <p>New to RoleFit? Select <strong>Use sample</strong> to load an example.</p>
     </section>
 
     <section id="results" class="result" aria-labelledby="results-heading" tabindex="-1" hidden>
@@ -92,7 +89,7 @@
           <tbody id="breakdown"></tbody>
         </table>
         <p id="mode-note" class="hint"></p>
-        <p class="hint">A relevance estimate, not a hiring decision. <a href="/about">How scoring works</a></p>
+        <p class="hint"><a href="/about#limits">About this score</a></p>
       </div>
     </section>
   </div>

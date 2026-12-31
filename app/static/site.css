@@ -424,10 +424,6 @@ nav a[aria-current] {
   padding-bottom: 14px;
 }
 
-.site-footer p {
-  margin: 0;
-}
-
 .site-footer nav {
   gap: 4px 24px;
 }
@@ -435,42 +431,6 @@ nav a[aria-current] {
 .site-footer nav a:not(.button) {
   color: inherit;
   font-size: inherit;
-}
-
-/* Text pages */
-
-.prose {
-  max-width: 784px;
-  padding-top: 48px;
-  padding-bottom: 64px;
-}
-
-.prose h2 {
-  margin-top: 44px;
-  font-size: 1.75rem;
-}
-
-.prose p:not(.lead),
-.prose ul {
-  margin: 12px 0 0;
-}
-
-.prose li + li {
-  margin-top: 6px;
-}
-
-.prose .button {
-  margin-top: 20px;
-}
-
-.prose .formula {
-  margin: 20px 0;
-  padding: 20px 24px;
-  border-radius: 12px;
-  background: var(--forest);
-  color: var(--white);
-  font-family: var(--display);
-  font-size: 1.25rem;
 }
 
 @media (max-width: 760px) {
