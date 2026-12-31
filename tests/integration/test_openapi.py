@@ -3,8 +3,14 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
+from rolefit.llm.schemas import StrengthDraft
+from rolefit.llm.verification import is_supported, is_unmet_requirement
 from rolefit.main import app
-from rolefit.schemas.screening import EVIDENCE_EXAMPLE, SCREENING_EXAMPLE
+from rolefit.schemas.screening import (
+    AI_ANALYSIS_EXAMPLE,
+    EVIDENCE_EXAMPLE,
+    SCREENING_EXAMPLE,
+)
 
 SPEC_PATH = Path(__file__).parents[2] / "docs" / "openapi.json"
 client = TestClient(app)
@@ -34,11 +40,24 @@ def test_documented_request_gives_the_documented_responses():
     assert passage == EVIDENCE_EXAMPLE
 
 
-def test_malformed_fields_are_named_without_echoing_their_value():
+def test_newer_endpoints_name_malformed_fields_without_echoing_their_value():
     response = client.post(
-        "/api/analyze",
+        "/api/analyze/evidence",
         data={"resume_file": "asha@example.com", "job_description": "Python"},
     )
 
     assert response.status_code == 422
     assert response.json() == {"detail": "Invalid value for: resume_file."}
+
+
+def test_documented_ai_findings_would_pass_verification():
+    schema = app.openapi()["components"]["schemas"]["Body_analyze_api_analyze_post"]
+    resume, job = (
+        schema["properties"][name]["examples"][0]
+        for name in ("resume_text", "job_description")
+    )
+
+    for item in AI_ANALYSIS_EXAMPLE["strengths"]:
+        assert is_supported(StrengthDraft(passage_id=0, **item), resume)
+    for requirement in AI_ANALYSIS_EXAMPLE["unmet_requirements"]:
+        assert is_unmet_requirement(requirement, job, resume)

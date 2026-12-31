@@ -12,9 +12,18 @@ const jobDescription = document.getElementById("job-description");
 const analyzeButton = document.getElementById("analyze-button");
 const loading = document.getElementById("loading");
 const errorMessage = document.getElementById("error");
+const aiConsent = document.getElementById("ai-consent");
 const results = document.getElementById("results");
 const placeholder = document.getElementById("results-placeholder");
 const placeholderTitle = document.getElementById("placeholder-title");
+
+const AI_FALLBACK_NOTES = {
+  daily_limit: "Today's limit for AI analysis has been reached.",
+  no_evidence: "No resume passage relates to the job description, so there was nothing for the AI to analyze.",
+  rate_limited: "The AI service is busy.",
+  unsafe_input: "The text contains instructions aimed at AI tools, so it was not sent.",
+  unsupported: "The AI's answer could not be confirmed against the resume, so it is not shown.",
+};
 
 let currentRequest = null;
 
@@ -97,13 +106,15 @@ function buildRequestBody() {
   } else {
     body.append("resume_text", resumeText.value);
   }
+  if (aiConsent?.checked) body.append("ai_consent", "true");
   return body;
 }
 
 async function requestAnalysis(signal) {
+  const path = aiConsent?.checked ? "/api/analyze/enhanced" : "/api/analyze/evidence";
   let response;
   try {
-    response = await fetch("/api/analyze/evidence", {
+    response = await fetch(path, {
       method: "POST",
       body: buildRequestBody(),
       signal,
@@ -169,16 +180,42 @@ function renderBreakdown(result) {
     : "No known skills were recognized in the job description, so only text similarity was used.";
 }
 
+function createElement(tag, text) {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  return element;
+}
+
+function renderAiAnalysis({ ai_analysis: analysis, fallback_reason: reason }) {
+  document.getElementById("source-tag").textContent = analysis ? "NLP + AI" : "NLP";
+  document.getElementById("ai-analysis").hidden = !analysis;
+  const note = document.getElementById("ai-note");
+  note.hidden = !reason;
+  if (reason) {
+    const cause = AI_FALLBACK_NOTES[reason] ?? "The AI analysis is not available right now.";
+    note.textContent = `${cause} This result comes from the NLP engine alone.`;
+  }
+  if (!analysis) return;
+
+  const strengths = analysis.strengths.map(({ claim, quote }) => {
+    const item = createElement("li", claim);
+    item.append(createElement("q", quote));
+    return item;
+  });
+  document.getElementById("ai-strengths").replaceChildren(...strengths);
+  const unmet = analysis.unmet_requirements.map((text) => createElement("li", text));
+  document.getElementById("ai-unmet-list").replaceChildren(...unmet);
+  document.getElementById("ai-unmet").hidden = unmet.length === 0;
+  document.getElementById("ai-provider").textContent = analysis.provider;
+}
+
 function renderEvidence(evidence) {
   const items = evidence.map(({ text, matched_skills: skills }) => {
     const item = document.createElement("li");
-    const passage = document.createElement("q");
-    passage.textContent = text;
-    item.append(passage);
+    item.append(createElement("q", text));
     if (skills.length) {
-      const note = document.createElement("span");
+      const note = createElement("span", `Mentions ${skills.join(", ")}`);
       note.className = "hint";
-      note.textContent = `Mentions ${skills.join(", ")}`;
       item.append(note);
     }
     return item;
@@ -204,6 +241,7 @@ function renderResult(result) {
   document.getElementById("missing-count").textContent = isHybrid ? result.missing_skills.length : "";
   renderBreakdown(result);
   renderEvidence(result.evidence);
+  renderAiAnalysis(result);
   showResults(true);
   results.focus({ preventScroll: true });
   // On small screens the result is rendered below the form.
