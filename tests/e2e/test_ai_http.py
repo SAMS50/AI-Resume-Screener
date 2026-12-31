@@ -33,3 +33,10 @@ def test_ai_is_off_by_default(http):
 
     assert result["analysis_source"] == "nlp"
     assert result["fallback_reason"] == "unavailable"
+
+
+def test_recorded_sample_works_without_a_provider(http):
+    result = http.get("/api/analyze/sample").json()
+
+    assert result["analysis_source"] == "nlp_and_llm"
+    assert result["recorded_on"]

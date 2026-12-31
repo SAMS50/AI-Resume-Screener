@@ -1,19 +1,24 @@
 from dataclasses import asdict
+from functools import cache
 from typing import Annotated
 
 from fastapi import APIRouter, Form
 
 from rolefit.core.exceptions import InvalidInputError
-from rolefit.dependencies.ai import AvailableAIAnalyzer
+from rolefit.dependencies.ai import AvailableAIAnalyzer, ClientAddress
 from rolefit.dependencies.screening import ScreeningInput, ValidScreeningInput
+from rolefit.example import SAMPLE_JOB, SAMPLE_RESUME
+from rolefit.llm.recorded import RECORDED_ON, RecordedProvider
+from rolefit.llm.usage import InMemoryDailyUsage
 from rolefit.rag.retrieval import find_evidence
 from rolefit.schemas.errors import LegacyErrorResponse, error_responses
 from rolefit.schemas.screening import (
     EnhancedScreeningResponse,
     EvidenceScreeningResponse,
+    SampleScreeningResponse,
     ScreeningResponse,
 )
-from rolefit.services.ai_analysis import AnalysisUnavailableError
+from rolefit.services.ai_analysis import AIAnalyzer, AnalysisUnavailableError
 from rolefit.services.scoring import ScreeningResult, screen_resume
 from rolefit.services.summarizer import summarize
 
@@ -63,6 +68,7 @@ def analyze_with_evidence(submission: ValidScreeningInput) -> EvidenceScreeningR
 def analyze_with_ai(
     submission: ValidScreeningInput,
     ai_analyzer: AvailableAIAnalyzer,
+    client: ClientAddress,
     ai_consent: AIConsent = False,
 ) -> EnhancedScreeningResponse:
     """Works like `/api/analyze/evidence` and adds findings written by a model.
@@ -79,7 +85,7 @@ def analyze_with_ai(
     if ai_analyzer:
         try:
             analysis = ai_analyzer.analyze(
-                submission.resume, submission.job_description, result
+                submission.resume, submission.job_description, result, client
             )
         except AnalysisUnavailableError as error:
             reason = error.reason
@@ -92,6 +98,27 @@ def analyze_with_ai(
         analysis_source="nlp_and_llm" if analysis else "nlp",
         ai_analysis=asdict(analysis) if analysis else None,
         fallback_reason=reason,
+    )
+
+
+@router.get("/analyze/sample", summary="Show an AI analysis of the fictional sample")
+@cache
+def show_sample_analysis() -> SampleScreeningResponse:
+    """Replays an answer recorded from Gemini. No AI provider is called.
+
+    The answer goes through the same checks as a live one.
+    """
+    sample = ScreeningInput(SAMPLE_RESUME, SAMPLE_JOB)
+    result = screen_resume(sample.resume, sample.job_description)
+    analyzer = AIAnalyzer(RecordedProvider(), InMemoryDailyUsage(limit=1))
+    analysis = analyzer.analyze(sample.resume, sample.job_description, result)
+    return SampleScreeningResponse(
+        **_describe(result),
+        evidence=_quote_evidence(sample),
+        analysis_source="nlp_and_llm",
+        ai_analysis=asdict(analysis),
+        fallback_reason=None,
+        recorded_on=RECORDED_ON,
     )
 
 
