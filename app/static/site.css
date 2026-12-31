@@ -145,8 +145,6 @@ mark {
   top: 10px;
 }
 
-/* Buttons */
-
 button,
 .button {
   display: inline-block;
@@ -194,8 +192,6 @@ button:disabled {
   padding: 14px 32px;
   font-size: 1.0625rem;
 }
-
-/* Result components */
 
 .score {
   position: relative;
@@ -335,8 +331,6 @@ button:disabled {
   font-size: 1.6em;
   line-height: 1.4;
 }
-
-/* Header and footer */
 
 .site-header {
   position: relative;
@@ -482,8 +476,6 @@ nav a[aria-current] {
     text-align: center;
   }
 }
-
-/* Motion. Nothing here runs when the visitor asks for reduced motion. */
 
 @keyframes rise {
   from {
