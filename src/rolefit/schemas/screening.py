@@ -2,7 +2,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from app.services.scoring import ScoringMode
+from rolefit.services.scoring import ScoringMode
 
 
 class ScreeningResponse(BaseModel):

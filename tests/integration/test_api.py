@@ -1,7 +1,8 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from app.main import MAX_PDF_BYTES, MAX_TEXT_LENGTH, app
+from rolefit.core.limits import MAX_PDF_BYTES, MAX_TEXT_LENGTH
+from rolefit.main import app
 from tests.pdf_files import make_image_only_pdf, make_pdf
 
 RESUME = "Backend developer using Python and Postgres."

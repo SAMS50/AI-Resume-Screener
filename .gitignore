@@ -19,3 +19,7 @@ uploads/
 # Temporary files and logs
 *.log
 *.tmp
+
+# Test reports
+.coverage
+htmlcov/

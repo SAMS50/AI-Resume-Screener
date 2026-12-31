@@ -24,7 +24,7 @@ git clone https://github.com/SAMS50/AI-Resume-Screener.git
 cd AI-Resume-Screener
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
+.\.venv\Scripts\python.exe -m uvicorn rolefit.main:app --app-dir src --reload
 ```
 
 On macOS or Linux, use `.venv/bin/python` instead of `.\.venv\Scripts\python.exe`.
@@ -33,7 +33,7 @@ Open http://127.0.0.1:8000 for the app or http://127.0.0.1:8000/docs for the API
 
 ## How It Works
 
-1. **Keyword matching** finds skills from a [fixed vocabulary](app/services/skills.py) in both texts. Skill coverage is the share of the job's skills that also appear in the resume.
+1. **Keyword matching** finds skills from a [fixed vocabulary](src/rolefit/services/skills.py) in both texts. Skill coverage is the share of the job's skills that also appear in the resume.
 2. **TF-IDF** turns each text into weighted word counts, and **cosine similarity** measures how closely the two align.
 3. The score combines both:
 

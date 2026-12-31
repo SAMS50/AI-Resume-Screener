@@ -4,7 +4,7 @@ from typing import Literal
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
-from app.services.skills import extract_skills
+from rolefit.services.skills import extract_skills
 
 SKILL_WEIGHT = 0.75
 TEXT_WEIGHT = 0.25

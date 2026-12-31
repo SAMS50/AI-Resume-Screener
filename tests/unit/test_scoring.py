@@ -1,6 +1,6 @@
 import pytest
 
-from app.services.scoring import calculate_text_similarity, screen_resume
+from rolefit.services.scoring import calculate_text_similarity, screen_resume
 
 JOB_DESCRIPTION = (
     "We are hiring a backend developer to build REST APIs with Python, FastAPI "
