@@ -1,26 +1,21 @@
 # RoleFit
 
-RoleFit compares a resume with a job description and returns a match score, the matched and undetected skills, and a short summary. It is an aid for reviewing resumes, not an automated hiring decision system.
-
-**Live demo:** https://ai-resume-screener-4rsx.onrender.com (on a free plan, so the first visit after a quiet period can take about a minute)
-
-![RoleFit homepage](docs/home.png)
-
-![Screening workspace showing the built-in sample](docs/workspace.png)
+RoleFit compares a resume with a job description and returns a match score, the matched and undetected skills, and a short summary. Try the [live demo](https://ai-resume-screener-4rsx.onrender.com), which may take about a minute to wake up on its free plan.
 
 ## Features
 
-- Open to everyone, with no account or sign-up
 - Resume input as pasted text or a PDF of up to 5 MB
-- Skill extraction with alias handling, such as `K8s` for Kubernetes
+- Skill matching that recognizes common aliases, such as `K8s` for Kubernetes
 - Match score with a visible breakdown
-- Rule-based summary, with no API key or external service needed
+- Two-to-three sentence summary generated from the results
+- No account, API key or resume storage
 
-Built with Python, FastAPI, PyMuPDF, scikit-learn, Jinja2 and plain HTML, CSS and JavaScript.
+## Tech Stack
 
-The examples on the product pages are computed by the scoring engine from the built-in fictional sample. Animations are switched off for visitors who prefer reduced motion.
+- **Backend:** Python, FastAPI, Scikit-learn, PyMuPDF
+- **Frontend:** Jinja2, HTML, CSS, JavaScript
 
-## Setup
+## Getting Started
 
 Requires Python 3.12. In Windows PowerShell:
 
@@ -34,53 +29,38 @@ python -m venv .venv
 
 On macOS or Linux, use `.venv/bin/python` instead of `.\.venv\Scripts\python.exe`.
 
-Open http://127.0.0.1:8000/screen, select **Use sample** or enter your own resume and job description, then select **Analyze resume**.
+Open http://127.0.0.1:8000 for the app or http://127.0.0.1:8000/docs for the API documentation.
 
-Run the tests with:
+## How It Works
 
-```powershell
-.\.venv\Scripts\python.exe -m pytest
-```
+1. **Keyword matching** finds skills from a [fixed vocabulary](app/services/skills.py) in both texts. Skill coverage is the share of the job's skills that also appear in the resume.
+2. **TF-IDF** turns each text into weighted word counts, and **cosine similarity** measures how closely the two align.
+3. The score combines both:
 
-## Pages and API
-
-| Endpoint | Purpose |
-| --- | --- |
-| `GET /` | Homepage |
-| `GET /features` | What each part of a result shows |
-| `GET /how-it-works` | Three-step walkthrough |
-| `GET /screen` | Screening workspace |
-| `GET /about` | Purpose, limits and privacy |
-| `GET /health` | Health check |
-| `POST /api/analyze` | Analyze a resume |
-| `GET /docs` | Interactive API documentation |
-
-`POST /api/analyze` takes multipart form data: `job_description`, plus either `resume_text` or `resume_file`.
-
-```powershell
-curl.exe -F "resume_text=Python developer using Git" -F "job_description=Python developer with Docker" http://127.0.0.1:8000/api/analyze
-```
-
-Invalid input returns an error message in `detail`, with status 413 (too large), 415 (not a PDF) or 422 (unusable text or PDF).
-
-## How scoring works
-
-```
+```text
 match_score = 100 * (0.75 * skill_coverage + 0.25 * text_similarity)
 ```
 
-- **Skill coverage** is the share of skills recognized in the job description that also appear in the resume. Each skill counts once, however often it is repeated.
-- **Text similarity** is the cosine similarity of the two texts' TF-IDF vectors.
+If the job description contains no recognized skills, the score uses text similarity alone and the result says so.
 
-If no skills are recognized in the job description, the score uses text similarity alone and `scoring_mode` is `text_similarity_only`.
+## Testing
 
-Skills come from a fixed vocabulary in [`app/services/skills.py`](app/services/skills.py). To support a new skill, add it there with its aliases.
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pytest
+```
 
 ## Limitations
 
-- Skills outside the vocabulary are not detected. A missing skill means it was not found in the text, not that the candidate lacks it.
-- Matching ignores context, so "no Java required" still counts as Java. All skills have equal weight, whether required or optional.
-- Text similarity compares words, not meaning. With only two documents, TF-IDF behaves much like weighted word overlap.
-- The weights and the summary's strong, partial and weak labels are heuristics. They have not been validated against hiring outcomes.
+- The score is a relevance estimate, not a hiring decision. Its weights have not been validated against hiring outcomes.
+- Skills outside the vocabulary are not detected, and all skills count equally.
+- Matching ignores context: "no Java required" counts as Java, and "Spring 2024" counts as the Spring framework.
+- Text similarity compares words, not meaning.
 - Scanned or image-only PDFs are not supported.
-- There are no user accounts, and results are not saved.
+- The 5 MB limit is checked after the upload is received, and requests are not rate limited.
+
+## Screenshots
+
+![RoleFit homepage](docs/home.png)
+
+![Screening workspace with the built-in sample](docs/workspace.png)
