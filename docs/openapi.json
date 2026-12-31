@@ -122,6 +122,102 @@
           }
         }
       }
+    },
+    "/api/analyze/evidence": {
+      "post": {
+        "tags": [
+          "Screening"
+        ],
+        "summary": "Screen a resume and quote related passages",
+        "description": "Works like `/api/analyze` and adds the resume passages closest to the job.\n\nPassages are copied from the resume. They do not affect the score.",
+        "operationId": "analyze_with_evidence_api_analyze_evidence_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_analyze_with_evidence_api_analyze_evidence_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvidenceScreeningResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "detail": "The PDF is larger than the 5 MB limit."
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "detail": "The uploaded file is not a PDF."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "detail": "The resume does not contain any readable text."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "detail": "Too many requests. Wait a moment and try again."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "detail": "Something went wrong. Try again."
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -164,6 +260,44 @@
         "type": "object",
         "title": "Body_analyze_api_analyze_post"
       },
+      "Body_analyze_with_evidence_api_analyze_evidence_post": {
+        "properties": {
+          "job_description": {
+            "type": "string",
+            "title": "Job Description",
+            "description": "Plain text, up to 50,000 characters",
+            "default": "",
+            "examples": [
+              "Backend developer with Python, PostgreSQL and Docker."
+            ]
+          },
+          "resume_text": {
+            "type": "string",
+            "title": "Resume Text",
+            "description": "Plain text, up to 50,000 characters",
+            "default": "",
+            "examples": [
+              "Backend developer using Python and PostgreSQL."
+            ]
+          },
+          "resume_file": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "binary",
+                "contentMediaType": "application/octet-stream"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resume File",
+            "description": "PDF, 5 MB max"
+          }
+        },
+        "type": "object",
+        "title": "Body_analyze_with_evidence_api_analyze_evidence_post"
+      },
       "ErrorResponse": {
         "properties": {
           "detail": {
@@ -177,6 +311,146 @@
           "detail"
         ],
         "title": "ErrorResponse"
+      },
+      "EvidenceItem": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text",
+            "description": "A passage copied from the resume"
+          },
+          "relevance": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Relevance",
+            "description": "Word similarity to the job description"
+          },
+          "matched_skills": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Matched Skills",
+            "description": "Job skills found in this passage"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "relevance",
+          "matched_skills"
+        ],
+        "title": "EvidenceItem"
+      },
+      "EvidenceScreeningResponse": {
+        "properties": {
+          "match_score": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Match Score",
+            "description": "Relevance estimate in percent"
+          },
+          "matched_skills": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Matched Skills"
+          },
+          "missing_skills": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Skills",
+            "description": "Job skills that were not detected in the submitted resume"
+          },
+          "skill_coverage": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skill Coverage",
+            "description": "Null when no skills are recognized in the job description"
+          },
+          "text_similarity": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Text Similarity"
+          },
+          "scoring_mode": {
+            "type": "string",
+            "enum": [
+              "hybrid",
+              "text_similarity_only"
+            ],
+            "title": "Scoring Mode"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "summary_source": {
+            "type": "string",
+            "const": "rule_based",
+            "title": "Summary Source"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceItem"
+            },
+            "type": "array",
+            "title": "Evidence",
+            "description": "Up to three passages, most relevant first"
+          }
+        },
+        "type": "object",
+        "required": [
+          "match_score",
+          "matched_skills",
+          "missing_skills",
+          "skill_coverage",
+          "text_similarity",
+          "scoring_mode",
+          "summary",
+          "summary_source",
+          "evidence"
+        ],
+        "title": "EvidenceScreeningResponse",
+        "example": {
+          "evidence": [
+            {
+              "matched_skills": [
+                "Postgres",
+                "Python"
+              ],
+              "relevance": 0.952,
+              "text": "Backend developer using Python and PostgreSQL."
+            }
+          ],
+          "match_score": 66.7,
+          "matched_skills": [
+            "Postgres",
+            "Python"
+          ],
+          "missing_skills": [
+            "Docker"
+          ],
+          "scoring_mode": "hybrid",
+          "skill_coverage": 0.667,
+          "summary": "The resume shows relevant skills for this role, including Postgres and Python. However, it gives no evidence of Docker, which makes it a partial match.",
+          "summary_source": "rule_based",
+          "text_similarity": 0.669
+        }
       },
       "HealthResponse": {
         "properties": {

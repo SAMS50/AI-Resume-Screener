@@ -103,7 +103,7 @@ function buildRequestBody() {
 async function requestAnalysis(signal) {
   let response;
   try {
-    response = await fetch("/api/analyze", {
+    response = await fetch("/api/analyze/evidence", {
       method: "POST",
       body: buildRequestBody(),
       signal,
@@ -169,6 +169,27 @@ function renderBreakdown(result) {
     : "No known skills were recognized in the job description, so only text similarity was used.";
 }
 
+function renderEvidence(evidence) {
+  const items = evidence.map(({ text, matched_skills: skills }) => {
+    const item = document.createElement("li");
+    const passage = document.createElement("q");
+    passage.textContent = text;
+    item.append(passage);
+    if (skills.length) {
+      const note = document.createElement("span");
+      note.className = "hint";
+      note.textContent = `Mentions ${skills.join(", ")}`;
+      item.append(note);
+    }
+    return item;
+  });
+  document.getElementById("evidence-list").replaceChildren(...items);
+  document.getElementById("evidence-count").textContent = evidence.length;
+  const section = document.getElementById("evidence");
+  section.hidden = evidence.length === 0;
+  section.open = false;
+}
+
 function renderResult(result) {
   document.getElementById("score-value").textContent = `${result.match_score}%`;
   // The ring's pathLength is 100, so the dash length equals the percentage.
@@ -182,6 +203,7 @@ function renderResult(result) {
   document.getElementById("matched-count").textContent = isHybrid ? result.matched_skills.length : "";
   document.getElementById("missing-count").textContent = isHybrid ? result.missing_skills.length : "";
   renderBreakdown(result);
+  renderEvidence(result.evidence);
   showResults(true);
   results.focus({ preventScroll: true });
   // On small screens the result is rendered below the form.
