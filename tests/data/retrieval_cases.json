@@ -1,0 +1,190 @@
+[
+  {
+    "name": "backend",
+    "job": "Backend engineer to build REST APIs in Python with Django and PostgreSQL. You will write automated tests and deploy with Docker.",
+    "passages": [
+      "Dana Example\nBackend Engineer",
+      "Built a Django REST API for hotel bookings, storing reservations in Postgres.",
+      "Organized the annual company charity run for 200 people.",
+      "Packaged internal services as Docker images and automated their deployment.",
+      "Hobbies include chess, hiking and landscape photography.",
+      "Wrote Pytest suites that raised test coverage for the payments module."
+    ],
+    "relevant": [
+      1,
+      3,
+      5
+    ]
+  },
+  {
+    "name": "devops aliases",
+    "job": "Platform engineer with Kubernetes, Amazon Web Services and continuous integration experience.",
+    "passages": [
+      "Lee Example\nEngineer",
+      "Migrated 14 services to K8s and wrote the runbooks for on-call staff.",
+      "Volunteer football coach with experience leading youth teams.",
+      "Set up CI/CD pipelines that cut release time from days to an hour.",
+      "Bachelor of Engineering, Example University, 2019.",
+      "Managed AWS accounts and reduced monthly hosting costs."
+    ],
+    "relevant": [
+      1,
+      3,
+      5
+    ]
+  },
+  {
+    "name": "data analyst",
+    "job": "Data analyst to build dashboards in Power BI and Tableau, query data with SQL and present findings to sales managers.",
+    "passages": [
+      "Results-driven professional seeking a challenging position.",
+      "Created Tableau dashboards that track weekly sales by region.",
+      "Served customers at the front desk and answered phone calls.",
+      "Wrote SQL queries to combine order and customer data.",
+      "Languages: English and Hindi.",
+      "Presented quarterly findings to managers in sales and finance."
+    ],
+    "relevant": [
+      1,
+      3,
+      5
+    ]
+  },
+  {
+    "name": "frontend",
+    "job": "Frontend developer using React, TypeScript and CSS to create accessible web interfaces.",
+    "passages": [
+      "Developer with a strong interest in the web.",
+      "Rebuilt the checkout page in React and TypeScript.",
+      "Maintained Java batch jobs for nightly invoice processing.",
+      "Improved accessibility of web forms for screen reader users.",
+      "Won second place in a regional mathematics competition."
+    ],
+    "relevant": [
+      1,
+      3
+    ]
+  },
+  {
+    "name": "machine learning",
+    "job": "Machine learning engineer to train models with PyTorch, evaluate them and serve predictions through an API.",
+    "passages": [
+      "Taught weekend piano lessons to beginners.",
+      "Trained PyTorch models that classify plant diseases from leaf photos.",
+      "Managed a small team of retail staff.",
+      "Compared model versions with cross-validation and error analysis.",
+      "Exposed predictions through a FastAPI service."
+    ],
+    "relevant": [
+      1,
+      3,
+      4
+    ]
+  },
+  {
+    "name": "nurse",
+    "job": "Registered nurse for an intensive care unit. Experience with ventilated patients, medication administration and patient records is needed.",
+    "passages": [
+      "Ran the hospital book club.",
+      "Cared for ventilated patients in a 12-bed intensive care unit.",
+      "Speaks fluent Spanish.",
+      "Checked medication orders and recorded administration for each patient.",
+      "Trained new staff on the electronic patient records system."
+    ],
+    "relevant": [
+      1,
+      3,
+      4
+    ]
+  },
+  {
+    "name": "keyword stuffing",
+    "job": "Java developer to maintain Spring Boot services and MySQL databases.",
+    "passages": [
+      "Objective: developer role, developer position, developer job, developer career.",
+      "Maintained Spring Boot services that process insurance claims in Java.",
+      "Prepared coffee and sandwiches in a busy cafe.",
+      "Tuned slow MySQL queries and added missing indexes."
+    ],
+    "relevant": [
+      1,
+      3
+    ]
+  },
+  {
+    "name": "long passages",
+    "job": "Python developer to automate reports and process spreadsheets with Pandas.",
+    "passages": [
+      "Finance Assistant, Example Ltd. Entered supplier invoices, reconciled bank statements each month, answered supplier questions by phone and email, ordered office supplies, and kept the paper archive in order for external auditors.",
+      "Automation work, Example Ltd. Wrote Python scripts with Pandas that merge monthly spreadsheets, check them for missing values and produce the management reports that were previously prepared by hand over two working days.",
+      "Python Developer",
+      "Enjoys long-distance cycling."
+    ],
+    "relevant": [
+      1
+    ]
+  },
+  {
+    "name": "mobile",
+    "job": "Android developer with Kotlin to maintain a banking app, fix crashes and work with REST APIs.",
+    "passages": [
+      "Priya Example\nMobile Developer",
+      "Holds a full driving licence.",
+      "Rewrote the transfer screen of a banking app in Kotlin.",
+      "Fixed the ten most frequent crashes reported by users.",
+      "Sold phones and accessories in a retail store.",
+      "Connected the app to RESTful services for account data."
+    ],
+    "relevant": [
+      2,
+      3,
+      5
+    ]
+  },
+  {
+    "name": "teacher",
+    "job": "Primary school teacher to plan lessons, assess pupils and communicate with parents.",
+    "passages": [
+      "Built personal computers for friends.",
+      "Planned daily lessons for a class of 28 pupils.",
+      "Assessed reading progress and wrote term reports.",
+      "Captain of a local cricket club.",
+      "Met parents each term to discuss progress."
+    ],
+    "relevant": [
+      1,
+      2,
+      4
+    ]
+  },
+  {
+    "name": "security",
+    "job": "Security analyst to monitor alerts in Splunk, investigate incidents and script checks in Python and Bash.",
+    "passages": [
+      "Security-minded person who is always alert.",
+      "Investigated phishing incidents and documented the response.",
+      "Automated log checks with Python and shell scripts.",
+      "Designed posters for a school theatre production.",
+      "Monitored Splunk alerts on a rotating night shift."
+    ],
+    "relevant": [
+      1,
+      2,
+      4
+    ]
+  },
+  {
+    "name": "different wording",
+    "job": "Person to supervise staff and control budgets for a restaurant.",
+    "passages": [
+      "Studied restaurant history as a hobby.",
+      "Led a team of twelve waiters and cooks.",
+      "Kept monthly spending within agreed limits.",
+      "Speaks French and Italian."
+    ],
+    "relevant": [
+      1,
+      2
+    ]
+  }
+]
