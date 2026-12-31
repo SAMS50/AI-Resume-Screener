@@ -165,7 +165,10 @@ function renderBreakdown(result) {
 
 function renderResult(result) {
   document.getElementById("score-value").textContent = `${result.match_score}%`;
-  document.getElementById("score-bar").style.width = `${result.match_score}%`;
+  // The ring's pathLength is 100, so the dash length equals the percentage.
+  document
+    .getElementById("score-ring")
+    .setAttribute("stroke-dasharray", `${result.match_score} 100`);
   document.getElementById("summary").textContent = result.summary;
   const isHybrid = result.scoring_mode === "hybrid";
   renderSkills("matched-skills", result.matched_skills, isHybrid ? "None" : "Not compared");
