@@ -20,7 +20,9 @@ We are looking for a developer to build and maintain REST APIs for our web servi
 const form = document.getElementById("screening-form");
 const resumeText = document.getElementById("resume-text");
 const resumeFile = document.getElementById("resume-file");
-const pdfInput = document.getElementById("pdf-input");
+const dropZone = document.getElementById("drop-zone");
+const fileName = document.getElementById("file-name");
+const filePrompt = document.getElementById("file-prompt");
 const jobDescription = document.getElementById("job-description");
 const analyzeButton = document.getElementById("analyze-button");
 const loading = document.getElementById("loading");
@@ -36,7 +38,36 @@ function resumeSource() {
 function updateResumeInput() {
   const usePdf = resumeSource() === "pdf";
   resumeText.hidden = usePdf;
-  pdfInput.hidden = !usePdf;
+  dropZone.hidden = !usePdf;
+  updateFileLabel();
+}
+
+function updateFileLabel() {
+  const file = resumeFile.files[0];
+  fileName.textContent = file ? file.name : "";
+  filePrompt.textContent = file
+    ? "Drop or click to choose a different file"
+    : "Drop a PDF here or click to choose a file";
+}
+
+function isFileDrag(event) {
+  return event.dataTransfer.types.includes("Files");
+}
+
+function handleFileDrop(event) {
+  if (!isFileDrag(event)) return;
+  dropZone.classList.remove("dragging");
+  const file = event.dataTransfer.files[0];
+  if (!file) return;
+  if (!file.name.toLowerCase().endsWith(".pdf")) {
+    showError("Only PDF files can be uploaded.");
+    return;
+  }
+  const selection = new DataTransfer();
+  selection.items.add(file);
+  resumeFile.files = selection.files;
+  showError("");
+  updateFileLabel();
 }
 
 function showError(message) {
@@ -180,6 +211,30 @@ document.getElementById("sample-button").addEventListener("click", () => {
 });
 
 for (const option of form.elements["resume-source"]) {
-  option.addEventListener("change", updateResumeInput);
+  option.addEventListener("change", () => {
+    showError("");
+    updateResumeInput();
+  });
 }
+
+resumeFile.addEventListener("change", () => {
+  showError("");
+  updateFileLabel();
+});
+
+dropZone.addEventListener("dragover", (event) => {
+  if (isFileDrag(event)) dropZone.classList.add("dragging");
+});
+dropZone.addEventListener("dragleave", (event) => {
+  if (!dropZone.contains(event.relatedTarget)) dropZone.classList.remove("dragging");
+});
+dropZone.addEventListener("drop", handleFileDrop);
+
+// Stop the browser from opening a file that is dropped anywhere on the page.
+for (const type of ["dragover", "drop"]) {
+  window.addEventListener(type, (event) => {
+    if (isFileDrag(event)) event.preventDefault();
+  });
+}
+
 updateResumeInput();

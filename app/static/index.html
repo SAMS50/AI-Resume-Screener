@@ -16,24 +16,31 @@
 
     <form id="screening-form" novalidate>
       <div class="inputs">
-        <fieldset>
-          <legend>Resume</legend>
-          <div class="choices">
-            <label><input type="radio" name="resume-source" value="text" checked> Paste text</label>
-            <label><input type="radio" name="resume-source" value="pdf"> Upload PDF</label>
+        <section class="card" aria-labelledby="resume-heading">
+          <div class="card-header">
+            <h2 id="resume-heading">Resume</h2>
+            <fieldset class="source-selector">
+              <legend class="visually-hidden">Resume source</legend>
+              <label><input type="radio" name="resume-source" value="text" class="visually-hidden" checked><span>Paste text</span></label>
+              <label><input type="radio" name="resume-source" value="pdf" class="visually-hidden"><span>Upload PDF</span></label>
+            </fieldset>
           </div>
-          <textarea id="resume-text" aria-label="Resume text" maxlength="50000" placeholder="Paste the resume here"></textarea>
-          <div id="pdf-input" class="file-input" hidden>
-            <input type="file" id="resume-file" aria-label="Resume PDF" aria-describedby="file-hint" accept=".pdf,application/pdf">
-            <p id="file-hint" class="hint">Text-based PDF, up to 5 MB. Scanned resumes are not supported.</p>
-          </div>
-        </fieldset>
+          <textarea id="resume-text" aria-labelledby="resume-heading" maxlength="50000" placeholder="Paste the resume here"></textarea>
+          <label id="drop-zone" class="drop-zone" hidden>
+            <input type="file" id="resume-file" class="visually-hidden" aria-label="Resume PDF" aria-describedby="file-name file-hint" accept=".pdf,application/pdf">
+            <span id="file-name" class="file-name" aria-live="polite"></span>
+            <span id="file-prompt"></span>
+            <span id="file-hint" class="hint">Text-based PDF, up to 5 MB. Scanned resumes are not supported.</span>
+          </label>
+        </section>
 
-        <fieldset>
-          <legend><label for="job-description">Job description</label></legend>
-          <p class="choices hint">Include the skills the role asks for.</p>
-          <textarea id="job-description" maxlength="50000" placeholder="Paste the job description here"></textarea>
-        </fieldset>
+        <section class="card" aria-labelledby="job-heading">
+          <div class="card-header">
+            <h2 id="job-heading">Job description</h2>
+            <span id="job-hint" class="hint">Include the skills required</span>
+          </div>
+          <textarea id="job-description" aria-labelledby="job-heading" aria-describedby="job-hint" maxlength="50000" placeholder="Paste the job description here"></textarea>
+        </section>
       </div>
 
       <div class="actions">
@@ -45,7 +52,7 @@
       <p id="error" class="error" role="alert" hidden></p>
     </form>
 
-    <section id="results" aria-labelledby="results-heading" tabindex="-1" hidden>
+    <section id="results" class="card" aria-labelledby="results-heading" tabindex="-1" hidden>
       <h2 id="results-heading">Result</h2>
 
       <div class="score">
