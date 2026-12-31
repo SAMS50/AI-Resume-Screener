@@ -1,0 +1,97 @@
+[
+  {
+    "name": "accountant",
+    "job": "Accountant to prepare monthly financial statements, handle tax returns and support external audits. Excel is used every day.",
+    "passages": [
+      "Sam Example\nAccountant",
+      "Coached a junior swimming team on weekends.",
+      "Prepared tax returns for forty small businesses.",
+      "Drove a delivery van during university holidays.",
+      "Built Excel models for month-end closing.",
+      "Repaired bicycles for neighbours.",
+      "Answered auditor questions during two external audits.",
+      "Member of a hiking club since 2015."
+    ],
+    "relevant": [
+      2,
+      4,
+      6
+    ]
+  },
+  {
+    "name": "go services",
+    "job": "Software engineer to write Go microservices, publish events to Kafka and run workloads on Google Cloud.",
+    "passages": [
+      "Enjoys writing short stories and poems.",
+      "Built three services in Golang that process card payments.",
+      "Ran a stall at the local farmers market.",
+      "Streamed order events through Kafka topics.",
+      "Moved batch workloads to GCP.",
+      "Tutored school pupils in history.",
+      "Basic first aid certificate.",
+      "Always eager to learn something new."
+    ],
+    "relevant": [
+      1,
+      3,
+      4
+    ]
+  },
+  {
+    "name": "marketing",
+    "job": "Marketing specialist to run email campaigns, write blog content and measure results with Google Analytics.",
+    "passages": [
+      "Assembled furniture in a warehouse.",
+      "Ran weekly email campaigns for 20,000 subscribers.",
+      "Wrote two blog articles a week about personal finance.",
+      "Plays guitar in a band.",
+      "Reported website traffic trends from Google Analytics.",
+      "Cooked for a student residence.",
+      "Holds a lifeguard certificate.",
+      "Quick learner and good listener."
+    ],
+    "relevant": [
+      1,
+      2,
+      4
+    ]
+  },
+  {
+    "name": "support",
+    "job": "Customer support agent to answer customer emails and calls, resolve complaints and document common issues.",
+    "passages": [
+      "Painted murals for a community centre.",
+      "Answered about sixty customer calls and emails a day.",
+      "Resolved billing complaints without escalation.",
+      "Grew vegetables on a shared allotment.",
+      "Wrote help articles about common account issues.",
+      "Studied geology for two years.",
+      "Translated a short film into Hindi.",
+      "Owns a well-trained dog."
+    ],
+    "relevant": [
+      1,
+      2,
+      4
+    ]
+  },
+  {
+    "name": "logistics",
+    "job": "Warehouse coordinator to schedule deliveries, track inventory and lead shift workers.",
+    "passages": [
+      "Hosted a weekly podcast about films.",
+      "Scheduled daily deliveries for eleven trucks.",
+      "Counted stock every week and corrected inventory records.",
+      "Supervised a night shift of nine people.",
+      "Learned basic Japanese.",
+      "Took photographs at family weddings.",
+      "Passed a typing test at 70 words per minute.",
+      "Sang in a choir."
+    ],
+    "relevant": [
+      1,
+      2,
+      3
+    ]
+  }
+]
