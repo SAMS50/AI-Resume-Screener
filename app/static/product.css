@@ -17,8 +17,6 @@
   box-shadow: var(--shadow);
 }
 
-/* Features */
-
 .feature {
   display: grid;
   grid-template-columns: 5fr 7fr;
@@ -212,8 +210,6 @@ blockquote {
   padding-top: 56px;
   padding-bottom: 56px;
 }
-
-/* How it works */
 
 .walkthrough {
   display: grid;

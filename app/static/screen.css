@@ -63,7 +63,6 @@
   background: var(--sage);
 }
 
-/* The dark pill that slides behind the selected option. */
 .source-selector::before {
   position: absolute;
   top: 3px;
@@ -212,8 +211,6 @@ textarea::placeholder {
   font-weight: 600;
 }
 
-/* Empty and loading states */
-
 .placeholder {
   display: flex;
   flex-direction: column;
@@ -237,8 +234,6 @@ textarea::placeholder {
   stroke: var(--green);
   stroke-width: 1.5;
 }
-
-/* Results */
 
 #results:focus {
   outline: none;
