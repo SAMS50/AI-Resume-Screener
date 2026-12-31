@@ -53,19 +53,24 @@
     </form>
 
     <section id="results" class="card" aria-labelledby="results-heading" tabindex="-1" hidden>
-      <h2 id="results-heading">Result</h2>
-
-      <div class="score">
-        <p><span id="score-value"></span> match</p>
-        <div class="bar" aria-hidden="true"><div id="score-bar"></div></div>
+      <div class="overview">
+        <div class="score">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="score-track" cx="60" cy="60" r="52"></circle>
+            <circle id="score-ring" class="score-ring" cx="60" cy="60" r="52" pathLength="100"></circle>
+          </svg>
+          <p><span id="score-value"></span> match</p>
+        </div>
+        <div>
+          <h2 id="results-heading">Screening result</h2>
+          <p id="summary"></p>
+        </div>
       </div>
-
-      <p id="summary"></p>
 
       <div class="skills">
         <div>
           <h3>Matched skills</h3>
-          <ul id="matched-skills"></ul>
+          <ul id="matched-skills" class="matched"></ul>
         </div>
         <div>
           <h3>Not detected in resume</h3>
