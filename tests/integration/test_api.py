@@ -100,3 +100,14 @@ def test_rejects_text_and_file_together():
 
     assert response.status_code == 422
     assert "not both" in response.json()["detail"]
+
+
+def test_malformed_field_keeps_the_default_fastapi_error():
+    response = client.post(
+        "/api/analyze", data={"resume_file": "text", "job_description": "Python"}
+    )
+
+    assert response.status_code == 422
+    (issue,) = response.json()["detail"]
+    assert issue["type"] == "value_error"
+    assert issue["loc"] == ["body", "resume_file"]
