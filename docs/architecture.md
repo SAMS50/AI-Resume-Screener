@@ -13,7 +13,7 @@ RoleFit is a single FastAPI application that serves both the pages and the API.
 | `middlewares/` | Request IDs, logging, limits and security headers |
 | `core/` | Settings, limits, exceptions and logging setup |
 
-Routes depend on `services/` and `rag/`, which never import routes or middleware. Only `main.py` knows which AI provider is used.
+Routes depend on `services/` and `rag/`, which never import routes or middleware. Only `main.py` chooses the live AI provider.
 
 ## Request flow
 
@@ -65,7 +65,9 @@ These checks compare words, not meaning. A quote such as "reported to the manage
 
 **Prompt injection.** Resume and job text is sent as JSON data, separate from the instructions, and the model has no tools. Passages that address a model are left out. The patterns catch common wording only. A planted sentence they miss can serve as a genuine quote, so a model that repeats it would pass verification ([#18](https://github.com/SAMS50/AI-Resume-Screener/issues/18)). It still could not change the score, and readers see the quote.
 
-**Availability.** AI analysis needs `AI_ANALYSIS_ENABLED`, an API key and `GEMINI_BILLING_CONFIRMED`. It also answers only requests from the same computer. The daily limit is held in memory and resets on restart, so it cannot protect a public deployment. Public use has to wait for a stored counter and accounts. The limit counts analyses, each of which can take up to three billable calls.
+**Availability.** AI analysis needs `AI_ANALYSIS_ENABLED`, an API key and `GEMINI_BILLING_CONFIRMED`. Public use also needs `DATABASE_URL`, where one atomic statement counts each day's analyses, so the limit survives restarts and holds for parallel requests. Without it, only requests from the same computer are answered. If usage cannot be counted, no call is made. The limit counts analyses, each of which can take up to three billable calls. A second limit per client address is held in memory, so that one visitor cannot use up the shared one.
+
+**Recorded sample.** `GET /api/analyze/sample` replays a Gemini answer about the fictional sample through the same validation and verification. It takes no input and calls no provider. The workspace offers it when live analysis is not available.
 
 ### Gemini data handling
 
@@ -74,11 +76,12 @@ Checked on 31 December 2026 against the [terms](https://ai.google.dev/gemini-api
 - **With billing:** Google does not use prompts or responses to improve its products and acts as a data processor. It logs them for a limited period to detect abuse.
 - **Without billing:** Google may use the content and have people read it, and the terms forbid personal information. An API key does not show which case applies, hence `GEMINI_BILLING_CONFIRMED`.
 - **Storage:** the Interactions API keeps requests for 55 days on the paid tier unless `store` is `false`. RoleFit always sends `false`.
+- **Region:** apps offered to users in the EEA, Switzerland or the UK must use a project with billing.
 - **Use:** the terms require users to be 18 or older, and Google's [use policy](https://policies.google.com/terms/generative-ai/use-policy) forbids automated employment decisions without human supervision.
 
 ## Privacy
 
-- Resumes, job descriptions and results are processed in memory and never stored by the application.
+- Resumes, job descriptions and results are processed in memory and never stored by the application. The optional database holds only a daily count of AI analyses.
 - Text leaves the application only for an AI analysis the user agreed to.
 - Logs contain the request ID, method, route pattern, status and duration. They leave out bodies, query strings, client addresses and exception messages.
 
