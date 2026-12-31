@@ -1,0 +1,21 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Secrets
+.env
+
+# Local tooling
+.claude/
+.vscode/
+.idea/
+
+# Resumes may contain personal information
+uploads/
+*.pdf
+
+# Temporary files and logs
+*.log
+*.tmp
