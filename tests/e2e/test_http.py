@@ -64,3 +64,14 @@ def test_invalid_requests_return_a_readable_error(http, fields, content, status)
 
     assert response.status_code == status
     assert isinstance(response.json()["detail"], str)
+
+
+def test_evidence_is_quoted_from_an_uploaded_pdf(http):
+    response = http.post(
+        "/api/analyze/evidence",
+        data={"job_description": JOB},
+        files=upload(make_pdf(RESUME)),
+    )
+
+    assert response.status_code == 200
+    assert [item["text"] for item in response.json()["evidence"]] == [RESUME]
