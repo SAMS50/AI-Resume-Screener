@@ -12,6 +12,24 @@ from rolefit.services.skills import SKILL_REGEX, extract_skills
 
 WORD = re.compile(r"[^\W_]+(?:'[^\W_]+)?")
 SENTENCE_END = re.compile(r"[.!?]\s")
+NEGATIONS = set(
+    "no not never lack lacks lacking lacked neither nor cannot unable unfamiliar "
+    "inexperienced novice".split()
+)
+# "Without downtime" is an achievement, "without experience" is not.
+MISSING_EXPERIENCE = re.compile(
+    r"\b(?:without|little|limited|minimal)\s+(?:[\w-]+\s+){0,2}"
+    r"(?:experience|exposure|knowledge|training|skills?|background)\b"
+    r"|\bnew\s+to\b",
+    re.IGNORECASE,
+)
+ONGOING_LEARNING = re.compile(
+    r"\bLearning\b"
+    r"|(?i:\b(?:currently|now|still|started|enjoy|love|am|is|been)\s+(?:learning|studying)\b)"
+    r"|\blearning\s+(?:to|how|about|through)\b"
+    r"|(?i:\b(?:interested\s+in|interest\s+in|aspiring|aspires?\s+to|eager\s+to|keen\s+to"
+    r"|(?:want|hope|plan|look)(?:s|ing|ning)?\s+to)\b)"
+)
 IRREGULAR_FORMS = {
     "built": "build",
     "led": "lead",
@@ -39,7 +57,18 @@ def is_supported(strength: StrengthDraft, passage: str) -> bool:
     # A quote can leave out the "no" or "learning" next to it, so the whole sentence
     # is checked.
     sentence = _sentence_around(passage, position, position + len(quote))
-    return _words(sentence) & HEDGES <= claim_words
+    if _denies_or_postpones(sentence):
+        return False
+    return _words(sentence) & QUALIFIERS <= claim_words
+
+
+def is_related_need(need: str, job_description: str, quote: str) -> bool:
+    """Check that a job requirement is genuine and shares a skill or fact."""
+    need = _tidy(need)
+    if PLACEHOLDER in need or _find_phrase(_tidy(job_description), need) is None:
+        return False
+    shared_words = (_words(need) & _words(quote)) - FRAMING_WORDS
+    return bool(shared_words or extract_skills(need) & extract_skills(quote))
 
 
 def is_unmet_requirement(
@@ -53,6 +82,22 @@ def is_unmet_requirement(
         and _find_phrase(_tidy(job_description), requirement) is not None
         and not extract_skills(requirement) & extract_skills(resume_text)
         and not words <= _words(resume_text)
+    )
+
+
+def _denies_or_postpones(sentence: str) -> bool:
+    """Tell whether a sentence states a lack of experience or a plan to gain it."""
+    words = _raw_words(sentence.replace("not only", ""))
+    if words & NEGATIONS or any(word.endswith("n't") for word in words):
+        return True
+    if MISSING_EXPERIENCE.search(sentence):
+        return True
+    # Names such as "Machine Learning" are skills, not signs of a learner.
+    if ONGOING_LEARNING.search(SKILL_REGEX.sub("", sentence)):
+        return True
+    return any(
+        SKILL_REGEX.match(sentence, match.end())
+        for match in re.finditer(r"\blearning\s+", sentence)
     )
 
 
@@ -76,8 +121,12 @@ def _skill_words(text: str) -> set[str]:
     return {word for match in SKILL_REGEX.finditer(text) for word in _words(match[0])}
 
 
+def _raw_words(text: str) -> set[str]:
+    return set(WORD.findall(_tidy(text).casefold()))
+
+
 def _words(text: str) -> set[str]:
-    return {_base_form(word) for word in WORD.findall(_tidy(text).casefold())}
+    return {_base_form(word) for word in _raw_words(text)}
 
 
 def _base_form(word: str) -> str:
@@ -93,21 +142,20 @@ def _base_form(word: str) -> str:
                 break
     if word[-1] == word[-2] and word[-1] not in "lsz":
         word = word[:-1]
-    return word.removesuffix("e") if len(word) > 3 else word
+    # "Note" must not become "not".
+    if len(word) > 3 and word[:-1] not in NEGATIONS:
+        word = word.removesuffix("e")
+    return word
 
 
 # Words that carry no fact about the candidate.
 FRAMING_WORDS = _words(
-    "a an and also as at by candidate describe for from has have in include into is it "
-    "its list mention of on or resume show skill state that the their they this to was "
-    "were which with"
+    "a across an and also as at both by candidate describe for from has have in "
+    "include into is it its list mention of on or resume show skill state that the "
+    "their they this through to was were which while with"
 )
-# Leaving one of these out would turn a claim into a stronger one.
-HEDGES = _words(
-    "no not never without lack neither nor cannot don't doesn't didn't haven't hasn't "
-    "learn interest basic beginner aspire plan want hope eager familiar exposure "
-    "assist help shadow"
-)
+# A claim has to keep these words, or it would overstate its quote.
+QUALIFIERS = _words("without assist help shadow familiar exposure basic beginner")
 VERDICTS = _words(
     "hire recommend reject shortlist ideal perfect exceptional outstanding"
 )

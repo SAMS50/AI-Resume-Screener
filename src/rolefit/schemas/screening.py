@@ -31,6 +31,7 @@ AI_ANALYSIS_EXAMPLE = {
         {
             "claim": "The resume describes a backend developer using Python.",
             "quote": "Backend developer using Python",
+            "job_need": "Backend developer with Python",
         }
     ],
     "unmet_requirements": ["Docker"],
@@ -81,6 +82,9 @@ class EvidenceScreeningResponse(ScreeningResponse):
 class AIStrength(BaseModel):
     claim: str = Field(description="Written by the model and checked against the quote")
     quote: str = Field(description="Words found in the resume")
+    job_need: str | None = Field(
+        description="The related phrase from the job description, if one was confirmed"
+    )
 
 
 class AIAnalysisResult(BaseModel):

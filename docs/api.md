@@ -63,7 +63,8 @@ The response has the fields of `/api/analyze/evidence` and three more:
   "strengths": [
     {
       "claim": "The resume describes a backend developer using Python.",
-      "quote": "Backend developer using Python"
+      "quote": "Backend developer using Python",
+      "job_need": "Backend developer with Python"
     }
   ],
   "unmet_requirements": ["Docker"]

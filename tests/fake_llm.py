@@ -21,11 +21,18 @@ class FakeProvider:
         return output
 
 
-def make_output(*strengths: tuple[str, int, str], unmet: tuple[str, ...] = ()) -> str:
+def make_output(
+    *strengths: tuple[str, int, str], unmet: tuple[str, ...] = (), need: str = ""
+) -> str:
     return json.dumps(
         {
             "strengths": [
-                {"claim": claim, "passage_id": passage_id, "quote": quote}
+                {
+                    "claim": claim,
+                    "passage_id": passage_id,
+                    "quote": quote,
+                    "job_need": need,
+                }
                 for claim, passage_id, quote in strengths
             ],
             "unmet_requirements": list(unmet),

@@ -12,7 +12,11 @@ from rolefit.llm.provider import FailureReason, LLMError, LLMProvider
 from rolefit.llm.retry import RetryPolicy, generate_with_retry
 from rolefit.llm.schemas import AnalysisDraft
 from rolefit.llm.usage import DailyUsage
-from rolefit.llm.verification import is_supported, is_unmet_requirement
+from rolefit.llm.verification import (
+    is_related_need,
+    is_supported,
+    is_unmet_requirement,
+)
 from rolefit.rag.retrieval import find_evidence
 from rolefit.services.scoring import ScreeningResult
 
@@ -31,6 +35,7 @@ logger = logging.getLogger(LOGGER_NAME)
 class Strength:
     claim: str
     quote: str
+    job_need: str | None
 
 
 @dataclass(frozen=True)
@@ -92,7 +97,13 @@ class AIAnalyzer:
             provider=self.provider.name,
             model=self.provider.model,
             strengths=[
-                Strength(strength.claim, strength.quote)
+                Strength(
+                    strength.claim,
+                    strength.quote,
+                    strength.job_need
+                    if is_related_need(strength.job_need, job, strength.quote)
+                    else None,
+                )
                 for strength in draft.strengths
                 if 0 <= strength.passage_id < len(passages)
                 and is_supported(strength, passages[strength.passage_id])
