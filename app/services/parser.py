@@ -25,7 +25,9 @@ def extract_pdf_text(data: bytes) -> str:
     try:
         with pymupdf.open(stream=data, filetype="pdf") as document:
             if document.needs_pass:
-                raise PdfError("The PDF is password-protected. Upload an unlocked copy.")
+                raise PdfError(
+                    "The PDF is password-protected. Upload an unlocked copy."
+                )
             text = "\n".join(page.get_text() for page in document).strip()
     except (pymupdf.FileDataError, RuntimeError) as error:
         raise PdfError("The PDF is damaged and could not be read.") from error
