@@ -50,6 +50,14 @@ If the job description contains no recognized skills, the score uses text simila
 .\.venv\Scripts\python.exe -m pytest
 ```
 
+See [testing](docs/testing.md) for the separate suites and coverage.
+
+## Documentation
+
+- [API reference](docs/api.md) and [OpenAPI specification](docs/openapi.json)
+- [Architecture](docs/architecture.md)
+- [Configuration](.env.example)
+
 ## Limitations
 
 - The score is a relevance estimate, not a hiring decision. Its weights have not been validated against hiring outcomes.
@@ -57,7 +65,7 @@ If the job description contains no recognized skills, the score uses text simila
 - Matching ignores context: "no Java required" counts as Java, and "Spring 2024" counts as the Spring framework.
 - Text similarity compares words, not meaning.
 - Scanned or image-only PDFs are not supported.
-- The 5 MB limit is checked after the upload is received, and requests are not rate limited.
+- Rate limits are kept in memory, so they reset on restart and are not shared between instances.
 
 ## Screenshots
 
