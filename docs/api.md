@@ -84,6 +84,33 @@ The score, skills and `summary` are always computed without the model. If the AI
 | `invalid_response` | The answer did not match the expected format |
 | `unsupported` | No finding passed verification |
 
+Where accounts are enabled, `/api/analyze/enhanced` uses AI only for signed-in users, who must send the CSRF token. Others get the standard result with `fallback_reason` set to `sign_in_required`.
+
+## Accounts
+
+These endpoints take and return JSON. They return 503 on servers without a database.
+
+| Endpoint | Description |
+|---|---|
+| `POST /api/auth/register` | Creates an account with the role `USER`. Passwords need 12 to 128 characters |
+| `POST /api/auth/login` | Sets the session cookie and returns `user` and `csrf_token` |
+| `GET /api/auth/me` | Returns the same for the current session |
+| `POST /api/auth/logout` | Ends every session of the account |
+
+Send `csrf_token` as the `X-CSRF-Token` header with each `POST`, `PATCH` or `DELETE` request made while signed in.
+
+## Jobs
+
+| Endpoint | Role | Description |
+|---|---|---|
+| `GET /api/jobs`, `GET /api/jobs/{id}` | Any signed-in user | Published jobs |
+| `GET /api/admin/jobs`, `GET /api/admin/jobs/{id}` | `ADMIN` | Your own jobs, including drafts |
+| `POST /api/admin/jobs` | `ADMIN` | Creates an unpublished job from `title` and `description` |
+| `PATCH /api/admin/jobs/{id}` | `ADMIN` | Changes the fields sent. `is_published` publishes or unpublishes |
+| `DELETE /api/admin/jobs/{id}` | `ADMIN` | Deletes a job |
+
+Lists take `limit` (1 to 100, default 20) and `offset`. Requests without a session get 401, a missing role 403, and jobs that are unpublished or belong to another administrator 404.
+
 ## GET /health
 
 Returns `{"status": "ok"}` while the service is running.
