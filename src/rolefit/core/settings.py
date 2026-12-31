@@ -15,11 +15,18 @@ class Settings(BaseSettings):
 
     ai_analysis_enabled: bool = False
     ai_daily_limit: int = Field(default=20, ge=0)
+    ai_daily_limit_per_client: int = Field(default=5, ge=0)
+    # Holds the daily count of AI analyses. Without it, AI analysis stays local.
+    database_url: SecretStr = SecretStr("")
     gemini_api_key: SecretStr = SecretStr("")
     gemini_model: str = "gemini-3.5-flash-lite"
     # An API key does not reveal its billing status. Without billing, Google may use
     # submitted text to improve its products and have people read it.
     gemini_billing_confirmed: bool = False
+
+    @property
+    def has_database(self) -> bool:
+        return bool(self.database_url.get_secret_value())
 
     @property
     def can_use_gemini(self) -> bool:
