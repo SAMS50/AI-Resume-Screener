@@ -1,0 +1,23 @@
+{% macro mark() %}
+<svg class="mark" viewBox="0 0 36 24" aria-hidden="true">
+  <path d="M18 3.06a10.5 10.5 0 0 1 0 17.88a10.5 10.5 0 0 1 0-17.88z"/>
+  <circle cx="12.5" cy="12" r="10.5"/>
+  <circle cx="23.5" cy="12" r="10.5"/>
+</svg>
+{% endmacro %}
+
+{% macro score_ring(score) %}
+<div class="score">
+  <svg viewBox="0 0 120 120" aria-hidden="true">
+    <circle class="score-track" cx="60" cy="60" r="53"></circle>
+    <circle class="score-ring" cx="60" cy="60" r="53" pathLength="100" stroke-dasharray="{{ score }} 100"></circle>
+  </svg>
+  <p><span class="score-value">{{ score }}%</span> match</p>
+</div>
+{% endmacro %}
+
+{% macro skill_tags(skills, kind) %}
+<ul class="tags {{ kind }}">
+  {% for skill in skills %}<li style="--i: {{ loop.index0 }}">{{ skill }}</li>{% endfor %}
+</ul>
+{% endmacro %}

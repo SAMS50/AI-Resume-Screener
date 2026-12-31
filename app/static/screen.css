@@ -48,7 +48,7 @@
   padding: 3px;
   border: 0;
   border-radius: 6px;
-  background: var(--accent-soft);
+  background: var(--sage);
 }
 
 .source-selector label {
@@ -66,7 +66,7 @@
 }
 
 .source-selector input:checked + span {
-  background: var(--accent);
+  background: var(--forest);
   color: #ffffff;
 }
 
@@ -81,7 +81,7 @@ textarea {
   display: block;
   padding: 10px 12px;
   border: 1px solid var(--control-border);
-  background: var(--surface);
+  background: var(--white);
   color: inherit;
   font: inherit;
   resize: vertical;
@@ -101,15 +101,15 @@ textarea::placeholder {
   gap: 4px;
   padding: 16px;
   border: 1px dashed var(--control-border);
-  background: var(--background);
+  background: var(--ivory);
   text-align: center;
   cursor: pointer;
 }
 
 .drop-zone:hover,
 .drop-zone.dragging {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+  border-color: var(--forest);
+  background: var(--sage);
 }
 
 .file-name {
@@ -119,7 +119,7 @@ textarea::placeholder {
 
 .source-selector input:focus-visible + span,
 .drop-zone:has(:focus-visible) {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--forest);
   outline-offset: 2px;
 }
 

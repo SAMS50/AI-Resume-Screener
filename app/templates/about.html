@@ -16,7 +16,7 @@
     <li><strong>Skill coverage</strong> is the share of the job's detected skills that also appear in the resume. Each skill counts once, however often it is repeated.</li>
     <li><strong>Text similarity</strong> compares the wording of the two texts. Each becomes a list of word weights (TF-IDF), and cosine similarity measures how closely the lists align.</li>
   </ul>
-  <p>In the <a href="/">home page example</a>, {{ example.matched_skills|length }} of {{ example.matched_skills|length + example.missing_skills|length }} skills match, so coverage is {{ "%.1f"|format(100 * example.skill_coverage) }}%. Text similarity is {{ "%.1f"|format(100 * example.text_similarity) }}%. Together they give {{ example.match_score }}%.</p>
+  <p>In the <a href="/features">features page example</a>, {{ example.matched_skills|length }} of {{ example.job_skill_count }} skills match, so coverage is {{ "%.1f"|format(100 * example.skill_coverage) }}%. Text similarity is {{ "%.1f"|format(100 * example.text_similarity) }}%. Together they give {{ example.match_score }}%.</p>
 
   <h2>When no job skills are recognized</h2>
   <p>If the job description contains no skills from the vocabulary, the score is based on text similarity alone. The result says so, and should be read with extra caution.</p>
@@ -34,6 +34,6 @@
   <h2 id="privacy">Privacy</h2>
   <p>Resumes and job descriptions are used only to produce the result you requested. RoleFit does not store them or write their contents to its logs. There are no accounts or tracking cookies.</p>
 
-  <p><a class="button" href="/screen">Analyze a resume</a></p>
+  <p><a class="button" href="/screen">Get started</a></p>
 </article>
 {% endblock %}

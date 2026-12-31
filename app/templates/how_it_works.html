@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}How it works | RoleFit{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ asset('product.css') }}">{% endblock %}
+
+{% block content %}
+<div class="container page-head">
+  <h1>From resume to result in three steps</h1>
+</div>
+
+<ol class="container walkthrough">
+  <li>
+    <div class="visual step-upload" aria-hidden="true">
+      <div class="sheet">{{ example.resume_html }}</div>
+      <div class="mini-drop">Drop a PDF here or click to choose a file</div>
+    </div>
+    <h2>Upload or paste a resume</h2>
+    <p>Use a text-based PDF or paste the text directly.</p>
+  </li>
+  <li>
+    <div class="visual" aria-hidden="true">
+      <div class="sheet sheet-job">{{ example.job_html }}</div>
+    </div>
+    <h2>Enter the job description</h2>
+    <p>Include the skills the role asks for. RoleFit looks for the same skills in both texts.</p>
+  </li>
+  <li>
+    <div class="visual" aria-hidden="true">
+      <div class="mini-result">
+        {{ ui.score_ring(example.match_score) }}
+        {{ ui.skill_tags(example.matched_skills, "matched") }}
+        {{ ui.skill_tags(example.missing_skills, "missing") }}
+      </div>
+    </div>
+    <h2>Review the score and skill gaps</h2>
+    <p>See what matched, what was not detected and how the score adds up.</p>
+  </li>
+</ol>
+
+<section class="container closing">
+  <h2>See it with your own documents</h2>
+  <a class="button large" href="/screen">Get started</a>
+</section>
+{% endblock %}

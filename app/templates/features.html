@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Features | RoleFit{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ asset('product.css') }}">{% endblock %}
+
+{% block content %}
+<div class="container page-head">
+  <h1>See exactly what drives each score</h1>
+  <p class="lead">The examples on this page are RoleFit's actual output for one fictional resume and job description.</p>
+</div>
+
+<section class="container feature">
+  <div>
+    <h2>Resume parsing</h2>
+    <p>Paste the text or upload a PDF of up to 5 MB. RoleFit reads the text from every page and picks out the skills it recognizes, even when they are written differently.</p>
+    <p class="hint">Scanned or image-only PDFs are not supported.</p>
+  </div>
+  <figure class="visual visual-sheet">
+    <div class="sheet">{{ example.resume_html }}</div>
+    <figcaption class="visually-hidden">The example resume with its recognized skills highlighted</figcaption>
+  </figure>
+</section>
+
+<section class="container feature feature-reverse">
+  <div>
+    <h2>Skill matching</h2>
+    <p>Skills found in both texts are matches. Skills found only in the job description are possible gaps, worth asking about before drawing a conclusion.</p>
+  </div>
+  <figure class="venn">
+    <div class="venn-labels" aria-hidden="true"><span>Resume</span><span>Both</span><span>Job</span></div>
+    <div class="venn-circles">
+      <ul aria-label="Only in the resume">{% for skill in example.resume_only_skills %}<li>{{ skill }}</li>{% endfor %}</ul>
+      <ul aria-label="In both" class="venn-both">{% for skill in example.matched_skills %}<li>{{ skill }}</li>{% endfor %}</ul>
+      <ul aria-label="Only in the job description">{% for skill in example.missing_skills %}<li>{{ skill }}</li>{% endfor %}</ul>
+    </div>
+  </figure>
+</section>
+
+<section class="container feature-pair">
+  <div class="panel panel-forest">
+    <h2>Explainable scoring</h2>
+    <p>Skill coverage carries 75% of the score and text similarity 25%. Every result shows the points each one added.</p>
+    <p class="big-number">{{ example.match_score }}<span> of 100</span></p>
+    <div class="points-bar" aria-hidden="true">
+      <div style="width: {{ example.coverage_points }}%"></div>
+      <div style="width: {{ example.similarity_points }}%"></div>
+    </div>
+    <dl class="points">
+      <div><dt>Skill coverage</dt><dd>{{ example.coverage_points }}</dd></div>
+      <div><dt>Text similarity</dt><dd>{{ example.similarity_points }}</dd></div>
+    </dl>
+  </div>
+  <div class="panel panel-sage">
+    <h2>Candidate summaries</h2>
+    <p>Each result comes with a short summary written from the score and skill lists alone, with nothing assumed about the candidate.</p>
+    <blockquote>{{ example.summary }}</blockquote>
+  </div>
+</section>
+
+<section class="container closing">
+  <h2>Try it with your own resume</h2>
+  <a class="button large" href="/screen">Get started</a>
+</section>
+{% endblock %}
