@@ -23,3 +23,15 @@ def error_responses(*statuses: int) -> dict[int | str, dict]:
         }
         for status in statuses
     }
+
+
+class ValidationIssue(BaseModel):
+    type: str
+    loc: list[str | int]
+    msg: str
+
+
+class LegacyErrorResponse(BaseModel):
+    detail: str | list[ValidationIssue] = Field(
+        description="A message, or a list of issues when a form field is malformed"
+    )

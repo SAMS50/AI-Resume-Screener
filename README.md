@@ -9,7 +9,8 @@ RoleFit compares a resume with a job description and returns a match score, the 
 - Match score with a visible breakdown
 - Two-to-three sentence summary generated from the results
 - Related resume passages, quoted word for word
-- No account, API key or resume storage
+- Optional AI analysis with Google Gemini, off by default and limited to local use for now
+- No account or resume storage, and no API key needed for the standard analysis
 
 ## Tech Stack
 
@@ -65,6 +66,7 @@ See [testing](docs/testing.md) for the separate suites and coverage.
 - Skills outside the vocabulary are not detected, and all skills count equally.
 - Matching ignores context: "no Java required" counts as Java, and "Spring 2024" counts as the Spring framework.
 - Text similarity compares words, not meaning.
+- AI findings are checked by comparing words, so a wrong claim can still pass. See [architecture](docs/architecture.md#ai-analysis).
 - Scanned or image-only PDFs are not supported.
 - Rate limits are kept in memory, so they reset on restart and are not shared between instances.
 
