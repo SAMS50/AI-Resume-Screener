@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Resume Screener</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>AI Resume Screener</h1>
+      <p>Compare a resume with a job description to see which skills match and which were not detected.</p>
+    </header>
+
+    <form id="screening-form" novalidate>
+      <div class="inputs">
+        <fieldset>
+          <legend>Resume</legend>
+          <div class="choices">
+            <label><input type="radio" name="resume-source" value="text" checked> Paste text</label>
+            <label><input type="radio" name="resume-source" value="pdf"> Upload PDF</label>
+          </div>
+          <textarea id="resume-text" aria-label="Resume text" maxlength="50000" placeholder="Paste the resume here"></textarea>
+          <div id="pdf-input" class="file-input" hidden>
+            <input type="file" id="resume-file" aria-label="Resume PDF" aria-describedby="file-hint" accept=".pdf,application/pdf">
+            <p id="file-hint" class="hint">Text-based PDF, up to 5 MB. Scanned resumes are not supported.</p>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend><label for="job-description">Job description</label></legend>
+          <p class="choices hint">Include the skills the role asks for.</p>
+          <textarea id="job-description" maxlength="50000" placeholder="Paste the job description here"></textarea>
+        </fieldset>
+      </div>
+
+      <div class="actions">
+        <button type="submit" id="analyze-button">Analyze</button>
+        <button type="button" id="sample-button" class="secondary">Use sample</button>
+        <button type="reset" class="secondary">Clear</button>
+        <span id="loading" role="status"></span>
+      </div>
+      <p id="error" class="error" role="alert" hidden></p>
+    </form>
+
+    <section id="results" aria-labelledby="results-heading" tabindex="-1" hidden>
+      <h2 id="results-heading">Result</h2>
+
+      <div class="score">
+        <p><span id="score-value"></span> match</p>
+        <div class="bar" aria-hidden="true"><div id="score-bar"></div></div>
+      </div>
+
+      <p id="summary"></p>
+
+      <div class="skills">
+        <div>
+          <h3>Matched skills</h3>
+          <ul id="matched-skills"></ul>
+        </div>
+        <div>
+          <h3>Not detected in resume</h3>
+          <ul id="missing-skills" class="missing"></ul>
+        </div>
+      </div>
+
+      <h3>Score breakdown</h3>
+      <table>
+        <thead>
+          <tr><th scope="col">Component</th><th scope="col">Value</th><th scope="col">Weight</th><th scope="col">Points</th></tr>
+        </thead>
+        <tbody id="breakdown"></tbody>
+      </table>
+      <p id="mode-note" class="hint"></p>
+    </section>
+
+    <footer class="hint">
+      The score is a rough relevance estimate, not a hiring decision. Resumes are not stored.
+    </footer>
+  </main>
+  <script src="/static/script.js"></script>
+</body>
+</html>
