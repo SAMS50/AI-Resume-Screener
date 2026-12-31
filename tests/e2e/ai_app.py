@@ -15,6 +15,7 @@ OUTPUT = make_output(
         "Python, FastAPI, PostgreSQL, Git",
     ),
     ("The resume shows an expert in Kubernetes.", 0, "Python, FastAPI"),
+    need="You should know Python, FastAPI and PostgreSQL",
     unmet=(SAMPLE_JOB.rsplit(". ", 1)[-1].rstrip("."),),
 )
 

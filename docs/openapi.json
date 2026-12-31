@@ -361,12 +361,25 @@
             "type": "string",
             "title": "Quote",
             "description": "Words found in the resume"
+          },
+          "job_need": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Need",
+            "description": "The related phrase from the job description, if one was confirmed"
           }
         },
         "type": "object",
         "required": [
           "claim",
-          "quote"
+          "quote",
+          "job_need"
         ],
         "title": "AIStrength"
       },
@@ -630,6 +643,7 @@
             "strengths": [
               {
                 "claim": "The resume describes a backend developer using Python.",
+                "job_need": "Backend developer with Python",
                 "quote": "Backend developer using Python"
               }
             ],

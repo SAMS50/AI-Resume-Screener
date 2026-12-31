@@ -13,6 +13,10 @@ class StrengthDraft(StrictModel):
     quote: str = Field(
         min_length=3, max_length=300, description="Words copied from that passage"
     )
+    job_need: str = Field(
+        max_length=200,
+        description="The related phrase copied from the job description, or empty",
+    )
 
 
 class AnalysisDraft(StrictModel):
