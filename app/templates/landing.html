@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}RoleFit: resume relevance analysis{% endblock %}
+
+{% block content %}
+<section class="hero container">
+  <div>
+    <h1>Find the fit. Understand the gaps.</h1>
+    <p class="lead">Compare resumes against job requirements with transparent scoring, skill analysis and actionable insights.</p>
+    <div class="button-row">
+      <a class="button large" href="/screen">Analyze a resume</a>
+      <a class="button large secondary" href="/screen">Try as guest</a>
+    </div>
+    <p class="hint">Free to use. No account needed.</p>
+  </div>
+
+  <figure class="preview">
+    <div class="card">
+      <div class="overview">
+        <div class="score">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="score-track" cx="60" cy="60" r="52"></circle>
+            <circle class="score-ring" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="{{ example.match_score }} 100"></circle>
+          </svg>
+          <p><span class="score-value">{{ example.match_score }}%</span> match</p>
+        </div>
+        <div>
+          <h2>Junior Backend Developer</h2>
+          <p>{{ example.matched_skills|length }} of {{ example.matched_skills|length + example.missing_skills|length }} job skills detected in the resume.</p>
+        </div>
+      </div>
+      <h3>Matched skills</h3>
+      <ul class="tags matched">
+        {% for skill in example.matched_skills %}<li>{{ skill }}</li>{% endfor %}
+      </ul>
+      <h3>Not detected in resume</h3>
+      <ul class="tags missing">
+        {% for skill in example.missing_skills %}<li>{{ skill }}</li>{% endfor %}
+      </ul>
+    </div>
+    <figcaption class="hint">Example: RoleFit's result for a fictional resume and job description.</figcaption>
+  </figure>
+</section>
+
+<section id="features" class="band">
+  <div class="container">
+    <h2>What you get from each comparison</h2>
+    <ul class="features">
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg>
+        <h3>PDF or pasted text</h3>
+        <p>Upload a text-based PDF of up to 5 MB, or paste the resume directly.</p>
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg>
+        <h3>Matches and gaps</h3>
+        <p>See which job skills appear in the resume and which were not detected.</p>
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+        <h3>A score you can check</h3>
+        <p>Every result shows how each component adds up to the final number.</p>
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 11h16M4 16h9"/></svg>
+        <h3>A short summary</h3>
+        <p>Two or three sentences describe the match, written from the results alone.</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section id="how-it-works" class="container section">
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li>
+      <h3>Add a resume</h3>
+      <p>Paste the text or drop in a PDF.</p>
+    </li>
+    <li>
+      <h3>Enter a job description</h3>
+      <p>Include the skills the role asks for.</p>
+    </li>
+    <li>
+      <h3>Review the score and gaps</h3>
+      <p>Use the breakdown to decide what deserves a closer look.</p>
+    </li>
+  </ol>
+</section>
+
+<section class="container section methodology">
+  <div>
+    <h2>How the score is built</h2>
+    <p>RoleFit combines two measurements: how many of the job's skills it detects in the resume, and how similar the wording is, using TF-IDF. The same inputs always give the same score.</p>
+    <p><a href="/about">Read the full methodology</a></p>
+  </div>
+  <div class="weights">
+    <div class="weight-skills"><strong>75%</strong> Skill coverage</div>
+    <div class="weight-text"><strong>25%</strong> Text similarity</div>
+  </div>
+</section>
+
+<section class="closing">
+  <div class="container">
+    <h2>See how a resume compares</h2>
+    <a class="button large inverse" href="/screen">Open the workspace</a>
+  </div>
+</section>
+{% endblock %}

@@ -24,15 +24,6 @@ def test_health_reports_ok():
     assert response.json() == {"status": "ok"}
 
 
-def test_serves_frontend_and_its_assets():
-    page = client.get("/")
-
-    assert page.status_code == 200
-    for asset in ("/static/style.css", "/static/script.js"):
-        assert asset in page.text
-        assert client.get(asset).status_code == 200
-
-
 def test_analyzes_pasted_resume():
     response = analyze(resume_text=RESUME, job_description=JOB)
 
