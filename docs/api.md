@@ -76,18 +76,17 @@ The score, skills and `summary` are always computed without the model. If the AI
 
 | Reason | Meaning |
 |---|---|
-| `unavailable` | AI analysis is off, not configured, or cannot count its usage |
+| `unavailable` | AI analysis is off, not configured, or not allowed for submitted text |
 | `daily_limit` | Today's limit is used up |
-| `client_limit` | This client address has used up its own daily limit |
 | `no_evidence` | No resume passage relates to the job description |
 | `unsafe_input` | The job description, or every relevant passage, contains instructions aimed at a model |
 | `rate_limited`, `timeout`, `provider_error` | The provider failed after the allowed retries |
 | `invalid_response` | The answer did not match the expected format |
 | `unsupported` | No finding passed verification |
 
-## GET /api/analyze/sample
+## POST /api/analyze/sample
 
-Returns the same fields for the built-in fictional resume, plus `recorded_on`. The findings were recorded from Gemini on that date, so no provider is called and nothing is sent.
+Runs a live AI analysis of the built-in fictional resume and returns the same fields as `/api/analyze/enhanced`. The only form field is `is_eligible`, which must be `true` to confirm that the user is 18 or older and not in the EEA, Switzerland or the UK. Text sent along is ignored.
 
 ## GET /health
 

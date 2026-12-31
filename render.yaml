@@ -6,10 +6,13 @@ services:
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn rolefit.main:app --app-dir src --host 0.0.0.0 --port $PORT --no-access-log
     healthCheckPath: /health
-    autoDeployTrigger: checksPass
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.10
-      # Shared by all visitors until TRUSTED_PROXY_HOPS is set. See docs/deployment.md.
       - key: RATE_LIMIT_PER_MINUTE
-        value: 120
+        value: "120"
+      - key: AI_ANALYSIS_ENABLED
+        value: "true"
+      # Set in the dashboard, from a Google project without billing.
+      - key: GEMINI_API_KEY
+        sync: false
