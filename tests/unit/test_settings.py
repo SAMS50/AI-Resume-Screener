@@ -32,3 +32,11 @@ def test_one_missing_safeguard_keeps_gemini_off(change):
 
 def test_api_key_is_hidden_when_settings_are_printed():
     assert "test-key-value" not in repr(make_settings(**READY))
+
+
+def test_accounts_need_a_long_signing_secret():
+    with pytest.raises(ValueError, match="JWT_SECRET"):
+        make_settings(database_url="sqlite://", jwt_secret="short")
+
+    assert make_settings(database_url="sqlite://", jwt_secret="x" * 32).has_accounts
+    assert not make_settings().has_accounts

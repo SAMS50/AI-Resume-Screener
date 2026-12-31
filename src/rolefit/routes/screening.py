@@ -4,7 +4,7 @@ from typing import Annotated
 from fastapi import APIRouter, Form
 
 from rolefit.core.exceptions import InvalidInputError
-from rolefit.dependencies.ai import AvailableAIAnalyzer
+from rolefit.dependencies.ai import CurrentAIAccess
 from rolefit.dependencies.screening import ScreeningInput, ValidScreeningInput
 from rolefit.rag.retrieval import find_evidence
 from rolefit.schemas.errors import LegacyErrorResponse, error_responses
@@ -59,10 +59,14 @@ def analyze_with_evidence(submission: ValidScreeningInput) -> EvidenceScreeningR
     )
 
 
-@router.post("/analyze/enhanced", summary="Screen a resume with optional AI analysis")
+@router.post(
+    "/analyze/enhanced",
+    summary="Screen a resume with optional AI analysis",
+    responses=error_responses(403),
+)
 def analyze_with_ai(
     submission: ValidScreeningInput,
-    ai_analyzer: AvailableAIAnalyzer,
+    ai_access: CurrentAIAccess,
     ai_consent: AIConsent = False,
 ) -> EnhancedScreeningResponse:
     """Works like `/api/analyze/evidence` and adds findings written by a model.
@@ -75,16 +79,14 @@ def analyze_with_ai(
             "Agree to send the text to the AI provider, or use the standard analysis."
         )
     result = screen_resume(submission.resume, submission.job_description)
-    analysis = reason = None
-    if ai_analyzer:
+    analysis, reason = None, ai_access.denied_reason
+    if ai_access.analyzer:
         try:
-            analysis = ai_analyzer.analyze(
+            analysis = ai_access.analyzer.analyze(
                 submission.resume, submission.job_description, result
             )
         except AnalysisUnavailableError as error:
             reason = error.reason
-    else:
-        reason = "unavailable"
 
     return EnhancedScreeningResponse(
         **_describe(result),

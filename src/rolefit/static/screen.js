@@ -1,6 +1,6 @@
 const MAX_PDF_BYTES = 5 * 1024 * 1024;
 
-const { sample, weights } = JSON.parse(document.getElementById("page-data").textContent);
+const { sample, weights, csrf_token: csrfToken } = JSON.parse(document.getElementById("page-data").textContent);
 
 const form = document.getElementById("screening-form");
 const resumeText = document.getElementById("resume-text");
@@ -20,6 +20,7 @@ const placeholderTitle = document.getElementById("placeholder-title");
 const AI_FALLBACK_NOTES = {
   daily_limit: "Today's limit for AI analysis has been reached.",
   no_evidence: "No resume passage relates to the job description, so there was nothing for the AI to analyze.",
+  sign_in_required: "Your session has ended. Sign in again to use AI analysis.",
   rate_limited: "The AI service is busy.",
   unsafe_input: "The text contains instructions aimed at AI tools, so it was not sent.",
   unsupported: "The AI's answer could not be confirmed against the resume, so it is not shown.",
@@ -116,6 +117,7 @@ async function requestAnalysis(signal) {
   try {
     response = await fetch(path, {
       method: "POST",
+      headers: csrfToken ? { "X-CSRF-Token": csrfToken } : {},
       body: buildRequestBody(),
       signal,
     });
