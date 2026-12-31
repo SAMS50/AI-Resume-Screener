@@ -1,6 +1,6 @@
 import pytest
 
-from app.services.skills import extract_skills
+from rolefit.services.skills import extract_skills
 
 
 @pytest.mark.parametrize(

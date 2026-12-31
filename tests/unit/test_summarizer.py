@@ -2,8 +2,8 @@ import re
 
 import pytest
 
-from app.services.scoring import ScreeningResult
-from app.services.summarizer import summarize
+from rolefit.services.scoring import ScreeningResult
+from rolefit.services.summarizer import summarize
 
 
 def make_result(score, matched=(), missing=(), mode="hybrid"):

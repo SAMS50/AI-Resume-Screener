@@ -1,6 +1,6 @@
 import pytest
 
-from app.services.parser import PdfError, extract_pdf_text, is_pdf
+from rolefit.services.parser import PdfError, extract_pdf_text, is_pdf
 from tests.pdf_files import make_image_only_pdf, make_pdf
 
 
