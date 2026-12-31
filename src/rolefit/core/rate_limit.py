@@ -27,7 +27,8 @@ class SlidingWindowLimiter:
         while hits and hits[0] <= now - self._window:
             hits.popleft()
         if len(hits) >= self._limit:
-            return math.ceil(hits[0] + self._window - now)
+            oldest = hits[0] if hits else now
+            return math.ceil(oldest + self._window - now)
         hits.append(now)
         return None
 
@@ -38,5 +39,5 @@ class SlidingWindowLimiter:
         self._hits = {
             key: hits
             for key, hits in self._hits.items()
-            if hits[-1] > now - self._window
+            if hits and hits[-1] > now - self._window
         }
