@@ -64,7 +64,7 @@ See [testing](docs/testing.md) for the separate suites and coverage.
 
 - The score is a relevance estimate, not a hiring decision. Its weights have not been validated against hiring outcomes.
 - Skills outside the vocabulary are not detected, and all skills count equally.
-- Matching ignores context: "no Java required" counts as Java, and "Spring 2024" counts as the Spring framework.
+- Matching ignores context: "no Java required" counts as Java, a skill the candidate says they lack counts as matched, and "Spring 2024" counts as the Spring framework.
 - Text similarity compares words, not meaning.
 - AI findings are checked by comparing words, so a wrong claim can still pass. See [architecture](docs/architecture.md#ai-analysis).
 - Scanned or image-only PDFs are not supported.
