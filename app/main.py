@@ -11,7 +11,7 @@ from fastapi.templating import Jinja2Templates
 from app.example import SAMPLE_JOB, SAMPLE_RESUME, build_example
 from app.schemas import ErrorResponse, ScreeningResponse
 from app.services.parser import PdfError, extract_pdf_text, has_usable_text, is_pdf
-from app.services.scoring import screen_resume
+from app.services.scoring import SKILL_WEIGHT, TEXT_WEIGHT, screen_resume
 from app.services.summarizer import summarize
 
 APP_DIR = Path(__file__).parent
@@ -54,8 +54,11 @@ def how_it_works_page(request: Request) -> HTMLResponse:
 
 @app.get("/screen", include_in_schema=False)
 def screening_page(request: Request) -> HTMLResponse:
-    sample = {"resume": SAMPLE_RESUME, "job": SAMPLE_JOB}
-    return templates.TemplateResponse(request, "screen.html", {"sample": sample})
+    page_data = {
+        "sample": {"resume": SAMPLE_RESUME, "job": SAMPLE_JOB},
+        "weights": {"skills": 100 * SKILL_WEIGHT, "text": 100 * TEXT_WEIGHT},
+    }
+    return templates.TemplateResponse(request, "screen.html", {"page_data": page_data})
 
 
 @app.get("/about", include_in_schema=False)
