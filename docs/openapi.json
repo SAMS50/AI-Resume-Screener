@@ -3,7 +3,7 @@
   "info": {
     "title": "RoleFit",
     "description": "Estimates how relevant a resume is to a job description.",
-    "version": "1.2.0"
+    "version": "1.3.0"
   },
   "paths": {
     "/health": {
@@ -221,110 +221,14 @@
         "tags": [
           "Screening"
         ],
-        "summary": "Screen a resume with optional AI analysis",
-        "description": "Works like `/api/analyze/evidence` and adds findings written by a model.\n\nThe score, skills and summary never depend on the model. If the AI analysis\nfails, the response is still successful and `fallback_reason` says why.",
+        "summary": "Screen a resume and add AI feedback",
+        "description": "Works like `/api/analyze/evidence` and adds feedback written by a model.\n\nThe model receives the skill names and rounded scores, never the submitted texts.\nThe score, skills and summary do not depend on it. If the AI feedback fails, the\nresponse is still successful and `fallback_reason` says why.",
         "operationId": "analyze_with_ai_api_analyze_enhanced_post",
         "requestBody": {
           "content": {
             "multipart/form-data": {
               "schema": {
                 "$ref": "#/components/schemas/Body_analyze_with_ai_api_analyze_enhanced_post"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EnhancedScreeningResponse"
-                }
-              }
-            }
-          },
-          "413": {
-            "description": "Request Entity Too Large",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "example": {
-                  "detail": "The PDF is larger than the 5 MB limit."
-                }
-              }
-            }
-          },
-          "415": {
-            "description": "Unsupported Media Type",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "example": {
-                  "detail": "The uploaded file is not a PDF."
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "example": {
-                  "detail": "The resume does not contain any readable text."
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too Many Requests",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "example": {
-                  "detail": "Too many requests. Wait a moment and try again."
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "example": {
-                  "detail": "Something went wrong. Try again."
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/analyze/sample": {
-      "post": {
-        "tags": [
-          "Screening"
-        ],
-        "summary": "Run a live AI analysis of the fictional sample",
-        "description": "Screens the built-in fictional resume. Accepts no resume or job description.\n\nIf the AI analysis fails, the response is still successful and `fallback_reason`\nsays why.",
-        "operationId": "analyze_sample_api_analyze_sample_post",
-        "requestBody": {
-          "content": {
-            "application/x-www-form-urlencoded": {
-              "schema": {
-                "$ref": "#/components/schemas/Body_analyze_sample_api_analyze_sample_post"
               }
             }
           }
@@ -421,63 +325,57 @@
             "type": "string",
             "title": "Model"
           },
+          "overview": {
+            "type": "string",
+            "title": "Overview"
+          },
           "strengths": {
             "items": {
-              "$ref": "#/components/schemas/AIStrength"
+              "$ref": "#/components/schemas/AIComment"
             },
             "type": "array",
-            "title": "Strengths"
+            "title": "Strengths",
+            "description": "About matched skills"
           },
-          "unmet_requirements": {
+          "suggestions": {
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/AIComment"
             },
             "type": "array",
-            "title": "Unmet Requirements",
-            "description": "Phrases from the job description that the resume does not show"
+            "title": "Suggestions",
+            "description": "About missing skills"
           }
         },
         "type": "object",
         "required": [
           "provider",
           "model",
+          "overview",
           "strengths",
-          "unmet_requirements"
+          "suggestions"
         ],
         "title": "AIAnalysisResult"
       },
-      "AIStrength": {
+      "AIComment": {
         "properties": {
-          "claim": {
-            "type": "string",
-            "title": "Claim",
-            "description": "Written by the model and checked against the quote"
+          "skills": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Skills"
           },
-          "quote": {
+          "comment": {
             "type": "string",
-            "title": "Quote",
-            "description": "Words found in the resume"
-          },
-          "job_need": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Job Need",
-            "description": "The related phrase from the job description, if one was confirmed"
+            "title": "Comment"
           }
         },
         "type": "object",
         "required": [
-          "claim",
-          "quote",
-          "job_need"
+          "skills",
+          "comment"
         ],
-        "title": "AIStrength"
+        "title": "AIComment"
       },
       "Body_analyze_api_analyze_post": {
         "properties": {
@@ -517,24 +415,12 @@
         "type": "object",
         "title": "Body_analyze_api_analyze_post"
       },
-      "Body_analyze_sample_api_analyze_sample_post": {
-        "properties": {
-          "is_eligible": {
-            "type": "boolean",
-            "title": "Is Eligible",
-            "description": "Must be true to confirm being 18 or older and outside the EEA, Switzerland and the UK, as Google requires for its free tier",
-            "default": false
-          }
-        },
-        "type": "object",
-        "title": "Body_analyze_sample_api_analyze_sample_post"
-      },
       "Body_analyze_with_ai_api_analyze_enhanced_post": {
         "properties": {
           "ai_consent": {
             "type": "boolean",
             "title": "Ai Consent",
-            "description": "Must be true to send the job description and resume passages to the AI provider",
+            "description": "Must be true to send the skill names and rounded scores to the AI provider, and to confirm being 18 or older and outside the EEA, Switzerland and the UK, as Google requires for its free tier",
             "default": false
           },
           "job_description": {
@@ -706,8 +592,7 @@
                 "enum": [
                   "unavailable",
                   "daily_limit",
-                  "no_evidence",
-                  "unsafe_input",
+                  "no_skills",
                   "unsupported"
                 ]
               },
@@ -747,16 +632,24 @@
         "example": {
           "ai_analysis": {
             "model": "gemini-3.5-flash-lite",
+            "overview": "Your resume covers the main backend skills for this role. It does not mention Docker, which the job asks for.",
             "provider": "Google Gemini",
             "strengths": [
               {
-                "claim": "The resume describes a backend developer using Python.",
-                "job_need": "Backend developer with Python",
-                "quote": "Backend developer using Python"
+                "comment": "Python and Postgres together cover the core of backend work.",
+                "skills": [
+                  "Python",
+                  "Postgres"
+                ]
               }
             ],
-            "unmet_requirements": [
-              "Docker"
+            "suggestions": [
+              {
+                "comment": "Package a small Python service with Docker and describe it.",
+                "skills": [
+                  "Docker"
+                ]
+              }
             ]
           },
           "analysis_source": "nlp_and_llm",

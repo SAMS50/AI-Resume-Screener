@@ -5,25 +5,22 @@ class StrictModel(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
 
-class StrengthDraft(StrictModel):
-    claim: str = Field(
-        min_length=10, max_length=240, description="One sentence about the resume"
+class CommentDraft(StrictModel):
+    skills: list[str] = Field(
+        min_length=1, max_length=5, description="Skill names copied from the input"
     )
-    passage_id: int = Field(description="The id of the passage that supports the claim")
-    quote: str = Field(
-        min_length=3, max_length=300, description="Words copied from that passage"
-    )
-    job_need: str = Field(
-        max_length=200,
-        description="The related phrase copied from the job description, or empty",
+    comment: str = Field(
+        min_length=10, max_length=300, description="One or two short sentences"
     )
 
 
-class AnalysisDraft(StrictModel):
-    """What the model returns. Nothing in it is trusted until it is verified."""
+class FeedbackDraft(StrictModel):
+    """What the model returns. Nothing in it is trusted until it is checked."""
 
-    strengths: list[StrengthDraft] = Field(max_length=4)
-    unmet_requirements: list[str] = Field(
-        max_length=4,
-        description="Phrases copied from the job description that no passage shows",
+    overview: str = Field(min_length=10, max_length=400)
+    strengths: list[CommentDraft] = Field(
+        max_length=3, description="About matched_skills only"
+    )
+    suggestions: list[CommentDraft] = Field(
+        max_length=3, description="About missing_skills only"
     )

@@ -3,18 +3,14 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from rolefit.llm.schemas import StrengthDraft
-from rolefit.llm.verification import (
-    is_related_need,
-    is_supported,
-    is_unmet_requirement,
-)
-from rolefit.main import app
+from rolefit.core.settings import Settings
+from rolefit.main import app, create_app
 from rolefit.schemas.screening import (
     AI_ANALYSIS_EXAMPLE,
     EVIDENCE_EXAMPLE,
     SCREENING_EXAMPLE,
 )
+from tests.fake_llm import FakeProvider
 
 SPEC_PATH = Path(__file__).parents[2] / "docs" / "openapi.json"
 client = TestClient(app)
@@ -54,15 +50,19 @@ def test_newer_endpoints_name_malformed_fields_without_echoing_their_value():
     assert response.json() == {"detail": "Invalid value for: resume_file."}
 
 
-def test_documented_ai_findings_would_pass_verification():
+def test_documented_ai_feedback_would_pass_the_checks():
     schema = app.openapi()["components"]["schemas"]["Body_analyze_api_analyze_post"]
-    resume, job = (
-        schema["properties"][name]["examples"][0]
+    fields = {
+        name: schema["properties"][name]["examples"][0]
         for name in ("resume_text", "job_description")
+    }
+    written = ("overview", "strengths", "suggestions")
+    output = json.dumps({name: AI_ANALYSIS_EXAMPLE[name] for name in written})
+    ai_client = TestClient(create_app(Settings(_env_file=None), FakeProvider(output)))
+
+    response = ai_client.post(
+        "/api/analyze/enhanced", data=fields | {"ai_consent": "true"}
     )
 
-    for item in AI_ANALYSIS_EXAMPLE["strengths"]:
-        assert is_supported(StrengthDraft(passage_id=0, **item), resume)
-        assert is_related_need(item["job_need"], job, item["quote"])
-    for requirement in AI_ANALYSIS_EXAMPLE["unmet_requirements"]:
-        assert is_unmet_requirement(requirement, job, resume)
+    analysis = response.json()["ai_analysis"]
+    assert {name: analysis[name] for name in written} == json.loads(output)

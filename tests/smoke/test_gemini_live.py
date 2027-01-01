@@ -1,6 +1,6 @@
-"""Calls the real Gemini API with a fictional resume. Runs only when asked to.
+"""Calls the real Gemini API with fictional results. Runs only when asked to.
 
-Set RUN_LIVE_AI_TESTS=1 and GEMINI_API_KEY. Each run makes one billable analysis.
+Set RUN_LIVE_AI_TESTS=1 and GEMINI_API_KEY. Each run makes two analyses.
 """
 
 import os
@@ -19,14 +19,17 @@ pytestmark = pytest.mark.skipif(
 )
 
 
-def test_fictional_resume_gives_verified_findings():
+def test_feedback_depends_on_the_screening_result():
     settings = Settings()
     provider = GeminiProvider(settings.gemini_api_key, settings.gemini_model)
-    analyzer = AIAnalyzer(provider, InMemoryDailyUsage(limit=1))
+    analyzer = AIAnalyzer(provider, InMemoryDailyUsage(limit=2))
 
-    analysis = analyzer.analyze(
-        SAMPLE_RESUME, SAMPLE_JOB, screen_resume(SAMPLE_RESUME, SAMPLE_JOB)
-    )
+    backend = analyzer.analyze(screen_resume(SAMPLE_RESUME, SAMPLE_JOB))
+    mobile = analyzer.analyze(screen_resume("Kotlin and Git", "Kotlin, Java, Firebase"))
 
-    print(analysis)
-    assert analysis.strengths or analysis.unmet_requirements
+    print(backend, mobile, sep="\n")
+    assert backend.overview != mobile.overview
+    assert {skill for item in mobile.suggestions for skill in item.skills} <= {
+        "Java",
+        "Firebase",
+    }

@@ -22,10 +22,9 @@ def create_app(settings: Settings, llm_provider: LLMProvider | None = None) -> F
     configure_logging(settings.log_level)
     app = FastAPI(
         title="RoleFit",
-        version="1.2.0",
+        version="1.3.0",
         description="Estimates how relevant a resume is to a job description.",
     )
-    app.state.is_billing_confirmed = settings.gemini_billing_confirmed
     app.state.ai_analyzer = _create_ai_analyzer(settings, llm_provider)
     app.mount("/static", StaticFiles(directory=pages.STATIC_DIR), name="static")
     app.include_router(pages.router)

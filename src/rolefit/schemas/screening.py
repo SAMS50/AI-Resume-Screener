@@ -27,14 +27,22 @@ EVIDENCE_EXAMPLE = {
 AI_ANALYSIS_EXAMPLE = {
     "provider": "Google Gemini",
     "model": "gemini-3.5-flash-lite",
+    "overview": (
+        "Your resume covers the main backend skills for this role. It does not mention "
+        "Docker, which the job asks for."
+    ),
     "strengths": [
         {
-            "claim": "The resume describes a backend developer using Python.",
-            "quote": "Backend developer using Python",
-            "job_need": "Backend developer with Python",
+            "skills": ["Python", "Postgres"],
+            "comment": "Python and Postgres together cover the core of backend work.",
         }
     ],
-    "unmet_requirements": ["Docker"],
+    "suggestions": [
+        {
+            "skills": ["Docker"],
+            "comment": "Package a small Python service with Docker and describe it.",
+        }
+    ],
 }
 
 
@@ -79,21 +87,17 @@ class EvidenceScreeningResponse(ScreeningResponse):
     )
 
 
-class AIStrength(BaseModel):
-    claim: str = Field(description="Written by the model and checked against the quote")
-    quote: str = Field(description="Words found in the resume")
-    job_need: str | None = Field(
-        description="The related phrase from the job description, if one was confirmed"
-    )
+class AIComment(BaseModel):
+    skills: list[str]
+    comment: str
 
 
 class AIAnalysisResult(BaseModel):
     provider: str
     model: str
-    strengths: list[AIStrength]
-    unmet_requirements: list[str] = Field(
-        description="Phrases from the job description that the resume does not show"
-    )
+    overview: str
+    strengths: list[AIComment] = Field(description="About matched skills")
+    suggestions: list[AIComment] = Field(description="About missing skills")
 
 
 class EnhancedScreeningResponse(EvidenceScreeningResponse):

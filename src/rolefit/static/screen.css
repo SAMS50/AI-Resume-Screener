@@ -350,38 +350,6 @@ tr:nth-child(2) td:first-child::before {
   accent-color: var(--forest);
 }
 
-.ai-demo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid var(--border);
-  font-size: 0.875rem;
-}
-
-.ai-demo p {
-  margin: 0;
-}
-
-.ai-demo label {
-  display: block;
-  margin-top: 6px;
-}
-
-.ai-demo input {
-  width: 16px;
-  height: 16px;
-  margin: 0 6px 0 0;
-  vertical-align: -3px;
-  accent-color: var(--forest);
-}
-
-.ai-demo button {
-  flex: none;
-}
-
 .ai-analysis,
 .ai-note {
   margin: 0 0 18px;
@@ -407,14 +375,8 @@ tr:nth-child(2) td:first-child::before {
   padding-left: 18px;
 }
 
-.ai-analysis li p {
+.ai-analysis p {
   margin: 0;
-}
-
-.ai-analysis q {
-  display: block;
-  color: var(--muted);
-  overflow-wrap: anywhere;
 }
 
 .ai-analysis .hint {
@@ -479,11 +441,6 @@ table ~ .hint {
 }
 
 @media (max-width: 480px) {
-  .ai-demo {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
   .actions button {
     padding-right: 15px;
     padding-left: 15px;
