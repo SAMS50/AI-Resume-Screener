@@ -51,7 +51,7 @@ Takes the same request and returns the same fields and errors as `/api/analyze`,
 
 ## POST /api/analyze/enhanced
 
-Takes the same request plus `ai_consent`, which must be `true` because the job description and up to five resume passages are sent to the AI provider. Without it the request is rejected with 422 and nothing is sent.
+Takes the same request plus `ai_consent`, which must be `true`. It allows sending the skill names and rounded scores to the AI provider, and confirms that the user is 18 or older and not in the EEA, Switzerland or the UK. Without it the request is rejected with 422 and nothing is sent.
 
 The response has the fields of `/api/analyze/evidence` and three more:
 
@@ -60,33 +60,33 @@ The response has the fields of `/api/analyze/evidence` and three more:
 "ai_analysis": {
   "provider": "Google Gemini",
   "model": "gemini-3.5-flash-lite",
+  "overview": "Your resume covers the main backend skills for this role. It does not mention Docker, which the job asks for.",
   "strengths": [
     {
-      "claim": "The resume describes a backend developer using Python.",
-      "quote": "Backend developer using Python",
-      "job_need": "Backend developer with Python"
+      "skills": ["Python", "Postgres"],
+      "comment": "Python and Postgres together cover the core of backend work."
     }
   ],
-  "unmet_requirements": ["Docker"]
+  "suggestions": [
+    {
+      "skills": ["Docker"],
+      "comment": "Package a small Python service with Docker and describe it."
+    }
+  ]
 },
 "fallback_reason": null
 ```
 
-The score, skills and `summary` are always computed without the model. If the AI analysis is missing, the status is still 200, `analysis_source` is `nlp`, `ai_analysis` is `null`, and `fallback_reason` is one of:
+The score, skills and `summary` are always computed without the model. If the AI feedback is missing, the status is still 200, `analysis_source` is `nlp`, `ai_analysis` is `null`, and `fallback_reason` is one of:
 
 | Reason | Meaning |
 |---|---|
-| `unavailable` | AI analysis is off, not configured, or not allowed for submitted text |
+| `unavailable` | AI feedback is off or not configured |
 | `daily_limit` | Today's limit is used up |
-| `no_evidence` | No resume passage relates to the job description |
-| `unsafe_input` | The job description, or every relevant passage, contains instructions aimed at a model |
+| `no_skills` | The job description has no recognized skills |
 | `rate_limited`, `timeout`, `provider_error` | The provider failed after the allowed retries |
 | `invalid_response` | The answer did not match the expected format |
-| `unsupported` | No finding passed verification |
-
-## POST /api/analyze/sample
-
-Runs a live AI analysis of the built-in fictional resume and returns the same fields as `/api/analyze/enhanced`. The only form field is `is_eligible`, which must be `true` to confirm that the user is 18 or older and not in the EEA, Switzerland or the UK. Text sent along is ignored.
+| `unsupported` | The feedback failed the checks |
 
 ## GET /health
 
