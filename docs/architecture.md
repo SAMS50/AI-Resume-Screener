@@ -8,7 +8,7 @@ RoleFit is a single FastAPI application that serves both the pages and the API.
 | `services/` | Input validation, PDF parsing, skill extraction, scoring and summaries |
 | `rag/` | Resume chunking and evidence retrieval |
 | `llm/` | Provider interface, Gemini client, retries, prompt, privacy filter and verification |
-| `dependencies/` | Reads the submitted form and limits AI feedback to local requests |
+| `dependencies/` | Reads the submitted form and provides the AI analyzer |
 | `schemas/` | Response models and documented errors |
 | `middlewares/` | Request IDs, logging, limits and security headers |
 | `core/` | Settings, limits, exceptions and logging setup |
@@ -30,8 +30,8 @@ Expected failures are raised as `AppError` subclasses and turned into `{"detail"
 
 ## Evidence retrieval
 
-1. **Chunking** splits the resume at blank lines and bullets, keeps headings with the text below them, and cuts passages over 300 characters, between sentences where possible.
-2. **Deduplication** drops passages whose SHA-256 hash matches an earlier one, ignoring case and spacing.
+1. **Chunking** splits the resume at known section headings, blank lines, bullets and lines that end a sentence. Each passage stores the heading it belongs to and never spans two sections. Passages over 300 characters are cut, between sentences where possible. They do not overlap, because that did not improve retrieval. PDF text is read block by block, which keeps the gaps between paragraphs.
+2. **Deduplication** drops passages that repeat an earlier one, ignoring case and spacing.
 3. **Retrieval** ranks passages by TF-IDF cosine similarity to the job description and returns the top three above a minimum. Words are compared by their first five letters, and recognized skills count as extra terms, so "K8s" matches "Kubernetes".
 
 Passages are slices of the resume, never rewritten. They do not affect the score.
@@ -43,12 +43,12 @@ Retrieval compares words, not meaning: "led a team of waiters" is not found for 
 The model comments on a finished NLP result. It cannot change the score, skills or summary.
 
 ```text
-consent -> local request -> retrieved passages -> privacy filter -> daily limit
-  -> provider (retries, timeouts) -> Pydantic validation -> verification -> response
+consent -> privacy filter -> chunking and retrieval -> check of the outgoing data
+  -> daily limit -> provider (retries, timeouts) -> Pydantic validation -> verification -> response
 any failure -> NLP result with fallback_reason
 ```
 
-**Input.** Up to five retrieved passages with their section names, the first 6,000 characters of the job description, the skill lists and the scores. Email addresses, phone numbers and links are removed, and so is the applicant's name when it is the first line. Names elsewhere, employers and schools can remain, so the filter does not make a real resume anonymous.
+**Input.** Up to five retrieved passages with their section names, the first 6,000 characters of the job description, the skill lists and the scores. Email addresses, phone numbers and links are replaced with `[removed]`, and so is the applicant's name when it is the first line. This happens before the resume is split, so a cut cannot hide part of a detail, and the finished request is checked again before it is sent. The passages returned to the user are the ones that were filtered. Names elsewhere, employers and schools can remain, so the filter does not make a real resume anonymous.
 
 **Provider calls.** At most three attempts of 10 seconds each, within 20 seconds in total. Timeouts, connection failures and statuses 408, 429 and 5xx are retried with exponential backoff. `AI_DAILY_LIMIT` counts analyses, each of which can take up to three calls. The count is in memory.
 
@@ -75,12 +75,12 @@ Checked on 1 January 2027 against the [Gemini API terms](https://ai.google.dev/g
 - **Data:** sensitive, confidential and personal information is forbidden. Google may use the content and have people read it. `store` is always `false`, which stops the Interactions API from keeping the request, but does not change this.
 - **People:** users must be 18 or older. The free tier may not be offered to users in the EEA, Switzerland or the UK.
 
-These rules also apply to personal projects. RoleFit therefore asks for confirmation and sends nothing for remote visitors. It cannot tell whether a text is fictional.
+These rules also apply to personal projects. RoleFit therefore asks every visitor for confirmation before anything is sent. It cannot tell whether a text is fictional.
 
 ## Privacy
 
 - Resumes, job descriptions and results are processed in memory and never stored by the application.
-- Text leaves the application only for AI feedback that the user agreed to, and only when RoleFit runs on their own computer.
+- Text leaves the application only for AI feedback that the user agreed to, on the hosted version as well.
 - Logs contain the request ID, method, route pattern, status and duration. They leave out bodies, query strings, client addresses and exception messages.
 
 ## Rate limiting behind a proxy

@@ -41,6 +41,10 @@ def _looks_like_name(line: str) -> bool:
     )
 
 
+def has_personal_details(text: str, name_terms: list[str] | None = None) -> bool:
+    return remove_personal_details(text, name_terms) != text
+
+
 def remove_personal_details(text: str, name_terms: list[str] | None = None) -> str:
     text = CONTACT_DETAILS.sub(PLACEHOLDER, text)
     for term in name_terms or []:

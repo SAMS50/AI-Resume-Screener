@@ -15,7 +15,7 @@ def analyze(resume_pdf: bytes | None = None, **fields: str):
     files = None
     if resume_pdf is not None:
         files = {"resume_file": ("resume.pdf", resume_pdf, "application/pdf")}
-    return client.post("/api/analyze", data=fields, files=files)
+    return client.post("/api/analyze/evidence", data=fields, files=files)
 
 
 def test_health_reports_ok():
@@ -102,12 +102,10 @@ def test_rejects_text_and_file_together():
     assert "not both" in response.json()["detail"]
 
 
-def test_malformed_field_keeps_the_default_fastapi_error():
+def test_the_removed_endpoint_is_gone():
     response = client.post(
-        "/api/analyze", data={"resume_file": "text", "job_description": "Python"}
+        "/api/analyze", data={"resume_text": RESUME, "job_description": JOB}
     )
 
-    assert response.status_code == 422
-    (issue,) = response.json()["detail"]
-    assert issue["type"] == "value_error"
-    assert issue["loc"] == ["body", "resume_file"]
+    assert response.status_code == 404
+    assert "/api/analyze" not in client.get("/openapi.json").json()["paths"]

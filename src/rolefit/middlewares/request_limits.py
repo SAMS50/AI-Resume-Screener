@@ -38,8 +38,6 @@ class RequestSizeMiddleware:
 
 
 class RateLimitMiddleware:
-    """Limits calls to the API per client address."""
-
     def __init__(
         self, app: ASGIApp, requests_per_minute: int, trusted_proxy_hops: int
     ) -> None:

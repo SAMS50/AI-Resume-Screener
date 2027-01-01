@@ -41,8 +41,6 @@ def build_example() -> dict:
     return {
         **asdict(result),
         "summary": summarize(result),
-        "job_title": SAMPLE_JOB.splitlines()[0],
-        "job_skill_count": len(result.matched_skills) + len(result.missing_skills),
         "resume_only_skills": sorted(resume_only, key=str.lower),
         "coverage_points": round(100 * SKILL_WEIGHT * result.skill_coverage, 1),
         "similarity_points": round(100 * TEXT_WEIGHT * result.text_similarity, 1),

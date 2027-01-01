@@ -35,11 +35,11 @@ RoleFit compares a resume with a job description. It calculates a match score, l
    ```
 
    If the job description has no known skills, only text similarity counts.
-3. **Retrieve:** split the resume into passages and rank them by similarity to the job description.
-4. **Analyze (optional):** send up to five passages, the job description and the screening results to Gemini, which returns structured JSON.
+3. **Retrieve:** split the resume at section headings, paragraphs, bullets and sentences into passages of up to 300 characters. Each passage keeps its section name and never spans two sections. Rank the passages by similarity to the job description.
+4. **Analyze (optional):** remove contact details and the name before splitting the resume, check the finished request again, then send up to five passages, the job description and the screening results to Gemini, which returns structured JSON.
 5. **Verify:** drop strengths whose quote or facts are not in the cited passage, and gaps that are not in the job description or match a skill in the resume.
 
-Gemini never changes the score. If it fails or its answer does not pass the checks, the standard result is shown with a note.
+Gemini never changes the score. If it fails or its answer does not pass the checks, the standard result is shown with a note. See [architecture](docs/architecture.md) for details.
 
 ## Local Setup
 
@@ -77,8 +77,7 @@ Git ignores `.env`. Never commit the key.
 
 | Endpoint | Purpose |
 |---|---|
-| `POST /api/analyze` | Score, skills and summary |
-| `POST /api/analyze/evidence` | The same, with related resume passages |
+| `POST /api/analyze/evidence` | Score, skills, summary and related resume passages |
 | `POST /api/analyze/enhanced` | The same, with Gemini feedback; requires `ai_consent=true` |
 | `GET /health` | Service status |
 
@@ -91,7 +90,7 @@ Swagger UI is at `/docs`, both [online](https://ai-resume-screener-4rsx.onrender
 .\.venv\Scripts\python.exe -m pytest
 ```
 
-The suite has 322 tests: 303 unit and integration tests and 19 end-to-end tests. They use a scripted AI provider. One more test calls the real Gemini API and is skipped by default; see [testing](docs/testing.md).
+The suite has 410 tests: 391 unit and integration tests and 19 end-to-end tests. They use a scripted AI provider. One more test calls the real Gemini API and is skipped by default; see [testing](docs/testing.md).
 
 ## Data Handling
 

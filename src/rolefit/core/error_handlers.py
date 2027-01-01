@@ -1,22 +1,17 @@
 from fastapi import FastAPI, Request
-from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from rolefit.core.exceptions import AppError
-
-LEGACY_PATH = "/api/analyze"
 
 
 def handle_app_error(request: Request, error: AppError) -> JSONResponse:
     return JSONResponse({"detail": str(error)}, error.status_code)
 
 
-async def handle_validation_error(
+def handle_validation_error(
     request: Request, error: RequestValidationError
 ) -> JSONResponse:
-    if request.url.path == LEGACY_PATH:
-        return await request_validation_exception_handler(request, error)
     fields = sorted({str(item["loc"][-1]) for item in error.errors()})
     return JSONResponse({"detail": f"Invalid value for: {', '.join(fields)}."}, 422)
 
