@@ -9,8 +9,6 @@ class Settings(BaseSettings):
 
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     rate_limit_per_minute: int = Field(default=30, ge=1)
-    # Number of trusted proxies that append to X-Forwarded-For. Zero ignores the
-    # header, because clients can send any value they like.
     trusted_proxy_hops: int = Field(default=0, ge=0)
 
     ai_analysis_enabled: bool = False

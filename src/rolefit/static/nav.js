@@ -1,4 +1,3 @@
-// Without JavaScript the links simply stay visible on small screens.
 const siteHeader = document.querySelector(".site-header");
 const menuButton = document.getElementById("menu-button");
 

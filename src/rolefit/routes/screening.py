@@ -34,7 +34,6 @@ AIConsent = Annotated[
 ]
 
 
-# Regular functions, so FastAPI runs the CPU-bound work in a thread pool.
 @router.post(
     "/analyze",
     summary="Screen a resume against a job description",

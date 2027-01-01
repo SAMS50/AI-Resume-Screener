@@ -27,7 +27,6 @@ class RequestSizeMiddleware:
         received = 0
 
         async def receive_within_limit() -> Message:
-            # Chunked requests declare no length, so the body is counted as well.
             nonlocal received
             message = await receive()
             received += len(message.get("body", b""))
@@ -66,7 +65,6 @@ def get_client_address(scope: Scope, trusted_proxy_hops: int) -> str:
     if trusted_proxy_hops:
         forwarded = ",".join(Headers(scope=scope).getlist("x-forwarded-for"))
         addresses = [address.strip() for address in forwarded.split(",")]
-        # Each proxy appends the address it saw, so only the last ones are reliable.
         if forwarded and len(addresses) >= trusted_proxy_hops:
             return addresses[-trusted_proxy_hops]
     client = scope.get("client")

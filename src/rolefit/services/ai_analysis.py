@@ -38,7 +38,6 @@ class Strength:
     topic: Topic
     claim: str
     quote: str
-    # None when the model's explanation failed the checks.
     relevance: str | None
 
 
@@ -122,7 +121,6 @@ class AIAnalyzer:
             Gap(item.requirement, item.suggestion)
             for item in draft.gaps
             if is_unmet_requirement(item.requirement, job, resume_text)
-            # Advice may name new tools, unlike statements about the applicant.
             and not has_verdict(item.suggestion)
         ]
         if not is_plausible_comment(draft.overview, sources) or not (strengths or gaps):

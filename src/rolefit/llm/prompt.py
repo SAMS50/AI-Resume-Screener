@@ -44,7 +44,6 @@ Do not invent experience, qualifications or achievements. Do not mention the sco
 and do not say whether to hire, reject or interview anyone. Return empty lists when \
 nothing qualifies."""
 
-# Text that addresses a model, which has no place in a genuine resume or job post.
 INJECTION = re.compile(
     r"""
     \b(?:ignore|disregard|forget|override|bypass)\b[^.\n]{0,40}

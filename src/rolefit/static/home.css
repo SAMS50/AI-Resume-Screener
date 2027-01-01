@@ -63,7 +63,6 @@
   margin-top: 32px;
 }
 
-/* The preview is sized in em, so it scales with the viewport as one piece. */
 .stage {
   position: relative;
   width: 35em;

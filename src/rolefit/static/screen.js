@@ -137,7 +137,6 @@ function renderSkills(listId, skills, emptyText) {
   const items = (skills.length ? skills : [emptyText]).map((text, index) => {
     const item = document.createElement("li");
     item.textContent = text;
-    // Staggers the entrance animation of the tags.
     item.style.setProperty("--i", index);
     item.classList.toggle("none", skills.length === 0);
     return item;
@@ -243,7 +242,6 @@ function renderEvidence(evidence) {
 
 function renderResult(result) {
   document.getElementById("score-value").textContent = `${result.match_score}%`;
-  // The ring's pathLength is 100, so the dash length equals the percentage.
   document
     .getElementById("score-ring")
     .setAttribute("stroke-dasharray", `${result.match_score} 100`);
@@ -258,7 +256,6 @@ function renderResult(result) {
   renderAiAnalysis(result);
   showResults(true);
   results.focus({ preventScroll: true });
-  // On small screens the result is rendered below the form.
   if (results.getBoundingClientRect().top > window.innerHeight / 2) {
     results.scrollIntoView();
   }
@@ -291,7 +288,6 @@ form.addEventListener("reset", () => {
   setLoading(false);
   showError("");
   showResults(false);
-  // The reset event fires before the fields are cleared.
   setTimeout(updateResumeInput);
 });
 
@@ -323,7 +319,6 @@ dropZone.addEventListener("dragleave", (event) => {
 });
 dropZone.addEventListener("drop", handleFileDrop);
 
-// Stop the browser from opening a file that is dropped anywhere on the page.
 for (const type of ["dragover", "drop"]) {
   window.addEventListener(type, (event) => {
     if (isFileDrag(event)) event.preventDefault();

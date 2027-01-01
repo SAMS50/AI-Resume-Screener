@@ -17,7 +17,6 @@ templates = Jinja2Templates(directory=PACKAGE_DIR / "templates")
 
 
 def asset_url(name: str) -> str:
-    # The content hash makes browsers fetch a file again whenever it changes.
     digest = hashlib.sha256((STATIC_DIR / name).read_bytes()).hexdigest()
     return f"/static/{name}?v={digest[:8]}"
 

@@ -7,7 +7,6 @@ from rolefit.rag.chunking import chunk_text
 from rolefit.services.skills import extract_skills
 
 MIN_RELEVANCE = 0.05
-# These values were chosen on the labelled cases in tests/data/retrieval_cases.json.
 SKILL_TERM_REPEATS = 2
 WORD_PREFIX_LENGTH = 5
 
@@ -30,7 +29,6 @@ def find_evidence(
     try:
         chunk_vectors = vectorizer.fit_transform(chunks)
     except ValueError:
-        # Raised when the resume contains nothing but stop words or punctuation.
         return []
     scores = cosine_similarity(vectorizer.transform([job_description]), chunk_vectors)
     ranked = sorted(zip(scores[0], chunks, strict=True), key=lambda pair: -pair[0])
@@ -48,8 +46,6 @@ def find_evidence(
 
 
 def _split_terms(text: str) -> list[str]:
-    # Shortened words let "crash" match "crashes". Canonical skill names let "K8s"
-    # match "Kubernetes" and keep names such as C++.
     words = [word[:WORD_PREFIX_LENGTH] for word in _split_words(text)]
     skill_terms = [f"skill:{name}" for name in extract_skills(text)]
     return words + skill_terms * SKILL_TERM_REPEATS

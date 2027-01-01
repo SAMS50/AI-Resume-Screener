@@ -64,7 +64,6 @@ class RequestContextMiddleware:
 
 
 def _log_crash(error: Exception, request_id: str) -> None:
-    # Exception messages can quote user input, so only the type and place are logged.
     frame = traceback.extract_tb(error.__traceback__)[-1]
     fields = {
         "request_id": request_id,

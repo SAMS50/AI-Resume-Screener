@@ -33,7 +33,6 @@ class GeminiProvider:
     def generate(self, request: LLMRequest, timeout: float) -> str:
         body = {
             "model": self.model,
-            # Google otherwise keeps the request and response for up to 55 days.
             "store": False,
             "system_instruction": request.instructions,
             "input": request.data,
@@ -55,7 +54,6 @@ class GeminiProvider:
         return _read_output_text(content)
 
     def _post(self, body: dict, timeout: float) -> tuple[int, httpx.Headers, bytes]:
-        # HTTPX timeouts apply to each read, so the total time is checked as well.
         deadline = time.monotonic() + timeout
         content = bytearray()
         with self._client.stream("POST", URL, json=body, timeout=timeout) as response:

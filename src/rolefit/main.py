@@ -32,7 +32,6 @@ def create_app(settings: Settings, llm_provider: LLMProvider | None = None) -> F
     app.include_router(screening.router)
     register_error_handlers(app)
 
-    # The middleware added last runs first.
     app.add_middleware(
         RateLimitMiddleware,
         requests_per_minute=settings.rate_limit_per_minute,

@@ -13,10 +13,8 @@ BASE_POLICY = (
     "default-src 'self'; base-uri 'none'; form-action 'self'; "
     "frame-ancestors 'none'; object-src 'none'; "
 )
-# Style attributes set the width of the score bars.
 SITE_POLICY = BASE_POLICY + "style-src-attr 'unsafe-inline'"
 
-# Swagger UI and ReDoc load their assets from a CDN and start from an inline script.
 API_DOCS_PATHS = {"/docs", "/redoc"}
 API_DOCS_POLICY = BASE_POLICY + (
     "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "

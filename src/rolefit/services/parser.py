@@ -6,7 +6,6 @@ from rolefit.core.exceptions import InvalidInputError
 
 PDF_SIGNATURE = b"%PDF-"
 
-# MuPDF would otherwise print its own diagnostics about damaged files.
 pymupdf.TOOLS.mupdf_display_errors(False)
 
 
@@ -15,7 +14,6 @@ class PdfError(InvalidInputError):
 
 
 def is_pdf(data: bytes) -> bool:
-    # Readers accept a few leading bytes before the signature.
     return PDF_SIGNATURE in data[:1024]
 
 

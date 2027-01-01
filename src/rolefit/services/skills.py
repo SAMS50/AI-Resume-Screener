@@ -1,8 +1,6 @@
 import re
 
-# Canonical skill name -> other spellings. The canonical name always matches too.
 SKILL_ALIASES: dict[str, tuple[str, ...]] = {
-    # Programming languages
     "Python": ("Python3",),
     "Java": (),
     "JavaScript": ("JS", "ES6"),
@@ -23,7 +21,6 @@ SKILL_ALIASES: dict[str, tuple[str, ...]] = {
     "Bash": ("Shell Scripting",),
     "PowerShell": (),
     "SQL": (),
-    # Backend
     "FastAPI": (),
     "Django": (),
     "Flask": (),
@@ -38,7 +35,6 @@ SKILL_ALIASES: dict[str, tuple[str, ...]] = {
     "GraphQL": (),
     "gRPC": (),
     "Microservices": ("Microservice",),
-    # Frontend
     "HTML": ("HTML5",),
     "CSS": ("CSS3",),
     "Sass": ("SCSS",),
@@ -51,7 +47,6 @@ SKILL_ALIASES: dict[str, tuple[str, ...]] = {
     "Redux": (),
     "Tailwind CSS": ("Tailwind", "TailwindCSS"),
     "Bootstrap": (),
-    # Databases and messaging
     "Postgres": ("PostgreSQL",),
     "MySQL": (),
     "SQLite": (),
@@ -66,7 +61,6 @@ SKILL_ALIASES: dict[str, tuple[str, ...]] = {
     "NoSQL": (),
     "Kafka": (),
     "RabbitMQ": (),
-    # Cloud and DevOps
     "AWS": ("Amazon Web Services",),
     "Azure": (),
     "Google Cloud": ("GCP", "Google Cloud Platform"),
@@ -87,7 +81,6 @@ SKILL_ALIASES: dict[str, tuple[str, ...]] = {
     "Nginx": (),
     "Prometheus": (),
     "Grafana": (),
-    # AI and machine learning
     "Machine Learning": ("ML",),
     "Deep Learning": (),
     "Artificial Intelligence": ("AI",),
@@ -102,7 +95,6 @@ SKILL_ALIASES: dict[str, tuple[str, ...]] = {
     "Hugging Face": ("HuggingFace",),
     "LangChain": (),
     "OpenCV": (),
-    # Data analysis
     "Pandas": (),
     "NumPy": (),
     "Matplotlib": (),
@@ -116,7 +108,6 @@ SKILL_ALIASES: dict[str, tuple[str, ...]] = {
     "Hadoop": (),
     "Airflow": (),
     "ETL": (),
-    # Engineering tools and practices
     "Git": (),
     "GitHub": (),
     "Jira": (),
@@ -131,7 +122,6 @@ SKILL_ALIASES: dict[str, tuple[str, ...]] = {
     "Object-Oriented Programming": ("OOP",),
     "Agile": (),
     "Scrum": (),
-    # Professional skills
     "Communication": (),
     "Leadership": (),
     "Teamwork": ("Team Player",),
@@ -139,7 +129,6 @@ SKILL_ALIASES: dict[str, tuple[str, ...]] = {
     "Project Management": (),
 }
 
-# These are also everyday words or letters, so they only match as written here.
 CASE_SENSITIVE_TERMS = {
     "C",
     "Excel",
@@ -155,7 +144,6 @@ CASE_SENSITIVE_TERMS = {
     "Swift",
 }
 
-# "C-level", "R&D" and "Go-to-market" are not programming languages.
 SHORT_NAMES = {"C", "Go", "R"}
 
 
@@ -164,7 +152,6 @@ def _normalize(term: str) -> str:
 
 
 def _term_pattern(term: str) -> str:
-    # Accept spaces, hyphens and line breaks between words ("problem-solving").
     pattern = r"[\s-]+".join(re.escape(word) for word in re.split(r"[\s-]+", term))
     if term in SHORT_NAMES:
         pattern += r"(?![-&]\w)"
@@ -184,12 +171,9 @@ def _build_skill_regex() -> re.Pattern[str]:
     terms = {
         term for name, aliases in SKILL_ALIASES.items() for term in (name, *aliases)
     }
-    # Longest first, so "React Native" is not read as "React".
     alternatives = "|".join(
         _term_pattern(term) for term in sorted(terms, key=lambda t: (-len(t), t))
     )
-    # "+" and "#" count as word characters to keep C, C++ and C# apart.
-    # The last lookahead skips links such as github.com/name.
     return re.compile(
         rf"(?<![\w+#])(?:{alternatives})(?![\w+#])(?!\.(?:com|io|org)\b)",
         re.IGNORECASE,

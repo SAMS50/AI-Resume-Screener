@@ -21,7 +21,6 @@ NEGATIONS = set(
     "no not never lack lacks lacking lacked neither nor cannot unable unfamiliar "
     "inexperienced novice".split()
 )
-# "Without downtime" is an achievement, "without experience" is not.
 MISSING_EXPERIENCE = re.compile(
     r"\b(?:without|little|limited|minimal)\s+(?:[\w-]+\s+){0,2}"
     r"(?:experience|exposure|knowledge|training|skills?|background)\b"
@@ -59,8 +58,6 @@ def is_supported(strength: StrengthDraft, passage: str) -> bool:
     facts = claim_words - FRAMING_WORDS - _skill_words(strength.claim)
     if claim_words & VERDICTS or not facts <= _words(quote):
         return False
-    # A quote can leave out the "no" or "learning" next to it, so the whole sentence
-    # is checked.
     sentence = _sentence_around(passage, position, position + len(quote))
     if _denies_or_postpones(sentence):
         return False
@@ -76,7 +73,6 @@ def is_plausible_comment(text: str, sources: str) -> bool:
 
     It may only name skills and numbers found in the sources, and no verdicts.
     """
-    # In lower case, terms such as "data analysis" are ordinary words.
     named_skills = {
         skill
         for match in SKILL_REGEX.finditer(text)
@@ -111,7 +107,6 @@ def _denies_or_postpones(sentence: str) -> bool:
         return True
     if MISSING_EXPERIENCE.search(sentence):
         return True
-    # Names such as "Machine Learning" are skills, not signs of a learner.
     if ONGOING_LEARNING.search(SKILL_REGEX.sub("", sentence)):
         return True
     return any(
@@ -161,19 +156,16 @@ def _base_form(word: str) -> str:
                 break
     if word[-1] == word[-2] and word[-1] not in "lsz":
         word = word[:-1]
-    # "Note" must not become "not".
     if len(word) > 3 and word[:-1] not in NEGATIONS:
         word = word.removesuffix("e")
     return word
 
 
-# Words that carry no fact about the candidate.
 FRAMING_WORDS = _words(
     "a across an and also as at both by candidate describe for from has have in "
     "include into is it its list mention of on or resume show skill state that the "
     "their they this through to was were which while with you your"
 )
-# A claim has to keep these words, or it would overstate its quote.
 QUALIFIERS = _words("without assist help shadow familiar exposure basic beginner")
 VERDICTS = _words(
     "hire recommend reject shortlist ideal perfect exceptional outstanding"
