@@ -19,7 +19,7 @@ CI runs all three suites on every pull request. They use a scripted AI provider 
 
 ## Live AI test
 
-`tests/smoke` calls Gemini for two fictional results and checks that the feedback differs. It is skipped unless requested:
+`tests/smoke` calls Gemini for two fictional resumes and checks that each answer quotes its own resume. It is skipped unless requested:
 
 ```bash
 RUN_LIVE_AI_TESTS=1 pytest tests/smoke -s   # needs GEMINI_API_KEY

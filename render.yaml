@@ -12,7 +12,4 @@ services:
       - key: RATE_LIMIT_PER_MINUTE
         value: "120"
       - key: AI_ANALYSIS_ENABLED
-        value: "true"
-      # Set in the dashboard, from a Google project without billing.
-      - key: GEMINI_API_KEY
-        sync: false
+        value: "false"
