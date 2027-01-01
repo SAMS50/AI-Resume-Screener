@@ -56,13 +56,19 @@ def test_documented_ai_feedback_would_pass_the_checks():
         name: schema["properties"][name]["examples"][0]
         for name in ("resume_text", "job_description")
     }
-    written = ("overview", "strengths", "suggestions")
-    output = json.dumps({name: AI_ANALYSIS_EXAMPLE[name] for name in written})
-    ai_client = TestClient(create_app(Settings(_env_file=None), FakeProvider(output)))
+    examples = AI_ANALYSIS_EXAMPLE
+    strengths = [item | {"passage_id": 0} for item in examples["strengths"]]
+    written = {name: examples[name] for name in ("overview", "gaps")}
+    output = json.dumps(written | {"strengths": strengths})
+    ai_client = TestClient(
+        create_app(Settings(_env_file=None), FakeProvider(output)),
+        client=("127.0.0.1", 1),
+    )
 
     response = ai_client.post(
         "/api/analyze/enhanced", data=fields | {"ai_consent": "true"}
     )
 
     analysis = response.json()["ai_analysis"]
-    assert {name: analysis[name] for name in written} == json.loads(output)
+    assert {name: analysis[name] for name in written} == written
+    assert analysis["strengths"] == examples["strengths"]

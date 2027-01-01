@@ -19,10 +19,13 @@ const placeholderTitle = document.getElementById("placeholder-title");
 
 const AI_FALLBACK_NOTES = {
   daily_limit: "Today's limit for AI feedback has been reached.",
-  no_skills: "No known skills were recognized in the job description, so there was nothing for the AI to comment on.",
+  no_evidence: "No resume passage relates to the job description, so there was nothing for the AI to analyze.",
   rate_limited: "The AI service is busy.",
-  unsupported: "The AI's answer did not fit the screening result, so it is not shown.",
+  unsafe_input: "The text contains instructions aimed at AI tools, so it was not sent.",
+  unsupported: "The AI's answer could not be confirmed against the resume, so it is not shown.",
 };
+
+const TOPIC_LABELS = { skills: "Skills", project: "Project", experience: "Experience" };
 
 let currentRequest = null;
 
@@ -197,17 +200,24 @@ function renderAiAnalysis({ ai_analysis: analysis, fallback_reason: reason }) {
   if (!analysis) return;
 
   document.getElementById("ai-overview").textContent = analysis.overview;
-  renderAiComments("ai-strengths", analysis.strengths);
-  renderAiComments("ai-suggestions", analysis.suggestions);
+  const strengths = analysis.strengths.map(({ topic, claim, quote, relevance }) =>
+    createFinding(TOPIC_LABELS[topic], claim, relevance, quote));
+  const gaps = analysis.gaps.map(({ requirement, suggestion }) =>
+    createFinding(requirement, suggestion));
+  renderFindings("ai-strengths", strengths);
+  renderFindings("ai-gaps", gaps);
   document.getElementById("ai-provider").textContent = analysis.provider;
 }
 
-function renderAiComments(listId, comments) {
-  const items = comments.map(({ skills, comment }) => {
-    const item = createElement("li", "");
-    item.append(createElement("strong", skills.join(", ")), createElement("p", comment));
-    return item;
-  });
+function createFinding(title, text, relevance, quote) {
+  const item = createElement("li", "");
+  item.append(createElement("strong", title), createElement("p", text));
+  if (relevance) item.append(createElement("p", relevance));
+  if (quote) item.append(createElement("q", quote));
+  return item;
+}
+
+function renderFindings(listId, items) {
   const list = document.getElementById(listId);
   list.replaceChildren(...items);
   list.parentElement.hidden = items.length === 0;

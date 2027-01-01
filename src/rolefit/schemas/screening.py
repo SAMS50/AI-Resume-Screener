@@ -2,6 +2,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from rolefit.llm.schemas import Topic
 from rolefit.services.ai_analysis import FallbackReason
 from rolefit.services.scoring import ScoringMode
 
@@ -28,19 +29,21 @@ AI_ANALYSIS_EXAMPLE = {
     "provider": "Google Gemini",
     "model": "gemini-3.5-flash-lite",
     "overview": (
-        "Your resume covers the main backend skills for this role. It does not mention "
-        "Docker, which the job asks for."
+        "Your backend work with Python and PostgreSQL matches the core of this job. "
+        "Docker is the main gap."
     ),
     "strengths": [
         {
-            "skills": ["Python", "Postgres"],
-            "comment": "Python and Postgres together cover the core of backend work.",
+            "topic": "experience",
+            "claim": "Your resume describes a backend developer using Python.",
+            "quote": "Backend developer using Python",
+            "relevance": "The job asks for a backend developer with Python.",
         }
     ],
-    "suggestions": [
+    "gaps": [
         {
-            "skills": ["Docker"],
-            "comment": "Package a small Python service with Docker and describe it.",
+            "requirement": "Docker",
+            "suggestion": "Package one of your Python services with Docker.",
         }
     ],
 }
@@ -87,17 +90,28 @@ class EvidenceScreeningResponse(ScreeningResponse):
     )
 
 
-class AIComment(BaseModel):
-    skills: list[str]
-    comment: str
+class AIStrength(BaseModel):
+    topic: Topic
+    claim: str = Field(description="Written by the model and checked against the quote")
+    quote: str = Field(description="Words found in the resume")
+    relevance: str | None = Field(
+        description="The model's view on why this matters, if it passed the checks"
+    )
+
+
+class AIGap(BaseModel):
+    requirement: str = Field(
+        description="A phrase from the job description that the resume does not show"
+    )
+    suggestion: str
 
 
 class AIAnalysisResult(BaseModel):
     provider: str
     model: str
     overview: str
-    strengths: list[AIComment] = Field(description="About matched skills")
-    suggestions: list[AIComment] = Field(description="About missing skills")
+    strengths: list[AIStrength]
+    gaps: list[AIGap]
 
 
 class EnhancedScreeningResponse(EvidenceScreeningResponse):

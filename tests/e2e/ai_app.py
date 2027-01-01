@@ -5,18 +5,22 @@ from rolefit.llm.provider import LLMError, LLMRequest
 from rolefit.main import create_app
 from tests.fake_llm import FakeProvider, make_output
 
-# A skill name, because nothing else from the texts reaches the provider.
-OUTAGE_SKILL = "Kafka"
+OUTAGE_WORD = "OUTAGE"
 
 OUTPUT = make_output(
-    strengths=((["Python", "FastAPI"], "Python and FastAPI work well together."),),
-    suggestions=((["Kubernetes"], "Learn Kubernetes, which the job never mentions."),),
+    (
+        "Your resume lists Python, FastAPI, PostgreSQL and Git.",
+        0,
+        "Python, FastAPI, PostgreSQL, Git",
+    ),
+    ("Your resume shows an expert in Kubernetes.", 0, "Python, FastAPI"),
+    gaps=(("Docker", "Run your Library Tracker in Docker."),),
 )
 
 
 class ScriptedProvider(FakeProvider):
     def generate(self, request: LLMRequest, timeout: float) -> str:
-        if OUTAGE_SKILL in request.data:
+        if OUTAGE_WORD in request.data:
             raise LLMError("provider_error")
         return super().generate(request, timeout)
 

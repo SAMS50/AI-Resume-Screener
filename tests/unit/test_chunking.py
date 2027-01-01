@@ -1,7 +1,7 @@
 import pytest
 
 from rolefit.example import SAMPLE_RESUME
-from rolefit.rag.chunking import MAX_CHUNK_LENGTH, chunk_text
+from rolefit.rag.chunking import MAX_CHUNK_LENGTH, chunk_text, find_section
 
 
 def test_splits_at_blank_lines_and_keeps_lines_of_a_paragraph_together():
@@ -65,3 +65,16 @@ def test_windows_line_endings_are_handled():
 @pytest.mark.parametrize("text", ["", " \n\n "])
 def test_blank_text_has_no_passages(text):
     assert chunk_text(text) == []
+
+
+def test_passages_keep_their_section():
+    resume = (
+        "Asha Example\r\n\r\nWORK EXPERIENCE\r\nIntern\r\n- Built APIs\r\n- Wrote tests"
+        "\r\n\r\nProjects:\r\nBook tracker"
+    )
+
+    sections = {chunk: find_section(resume, chunk) for chunk in chunk_text(resume)}
+
+    assert sections["- Wrote tests"] == "Work experience"
+    assert sections["Projects:\nBook tracker"] == "Projects"
+    assert find_section("Asha Example", "Asha Example") is None

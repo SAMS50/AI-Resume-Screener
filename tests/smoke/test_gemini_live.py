@@ -1,4 +1,4 @@
-"""Calls the real Gemini API with fictional results. Runs only when asked to.
+"""Calls the real Gemini API with fictional resumes. Runs only when asked to.
 
 Set RUN_LIVE_AI_TESTS=1 and GEMINI_API_KEY. Each run makes two analyses.
 """
@@ -19,17 +19,26 @@ pytestmark = pytest.mark.skipif(
 )
 
 
-def test_feedback_depends_on_the_screening_result():
+OTHER_RESUME = """\
+Experience
+Support Engineer, Example Telecom
+Wrote Python scripts that sort log files.
+
+Projects
+Recipe Box: created a Flask website with SQLite for sharing recipes."""
+
+
+def test_feedback_is_grounded_in_each_resume():
     settings = Settings()
     provider = GeminiProvider(settings.gemini_api_key, settings.gemini_model)
     analyzer = AIAnalyzer(provider, InMemoryDailyUsage(limit=2))
 
-    backend = analyzer.analyze(screen_resume(SAMPLE_RESUME, SAMPLE_JOB))
-    mobile = analyzer.analyze(screen_resume("Kotlin and Git", "Kotlin, Java, Firebase"))
+    first, second = (
+        analyzer.analyze(resume, SAMPLE_JOB, screen_resume(resume, SAMPLE_JOB))
+        for resume in (SAMPLE_RESUME, OTHER_RESUME)
+    )
 
-    print(backend, mobile, sep="\n")
-    assert backend.overview != mobile.overview
-    assert {skill for item in mobile.suggestions for skill in item.skills} <= {
-        "Java",
-        "Firebase",
-    }
+    print(first, second, sep="\n")
+    assert first.strengths and second.strengths
+    assert all(item.quote in OTHER_RESUME for item in second.strengths)
+    assert first.overview != second.overview

@@ -22,18 +22,27 @@ class FakeProvider:
 
 
 def make_output(
+    *strengths: tuple[str, int, str],
+    gaps: tuple[tuple[str, str], ...] = (),
     overview: str = "Your resume covers part of what the job asks for.",
-    strengths: tuple[tuple[list[str], str], ...] = (),
-    suggestions: tuple[tuple[list[str], str], ...] = (),
+    relevance: str = "",
 ) -> str:
     return json.dumps(
         {
             "overview": overview,
-            "strengths": [_make_comment(*item) for item in strengths],
-            "suggestions": [_make_comment(*item) for item in suggestions],
+            "strengths": [
+                {
+                    "topic": "skills",
+                    "claim": claim,
+                    "passage_id": passage_id,
+                    "quote": quote,
+                    "relevance": relevance,
+                }
+                for claim, passage_id, quote in strengths
+            ],
+            "gaps": [
+                {"requirement": requirement, "suggestion": suggestion}
+                for requirement, suggestion in gaps
+            ],
         }
     )
-
-
-def _make_comment(skills: list[str], comment: str) -> dict:
-    return {"skills": skills, "comment": comment}
