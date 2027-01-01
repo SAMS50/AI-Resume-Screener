@@ -39,7 +39,7 @@
       {% if ai_provider %}
       <label class="ai-option">
         <input type="checkbox" id="ai-consent">
-        <span><strong>Add AI analysis.</strong> I am 18 or older and agree to send the job description and up to five resume passages to {{ ai_provider }}. Contact details are filtered out, but names and other personal details may remain.</span>
+        <span><strong>Add AI feedback.</strong> {{ ai_provider }} receives only the skill names we find and rounded scores, never your resume or the job description. I agree, and I am 18 or older and not in the EEA, Switzerland or the UK.</span>
       </label>
       {% endif %}
 
@@ -51,15 +51,6 @@
       </div>
       <p id="error" class="error" role="alert" hidden></p>
 
-      {% if sample_provider and not ai_provider %}
-      <div class="ai-demo">
-        <div>
-          <p><strong>Try live AI analysis.</strong> {{ sample_provider }} analyzes our fictional resume. Nothing you enter is sent, and your own resume always gets the standard analysis.</p>
-          <label><input type="checkbox" id="ai-eligible"> I am 18 or older and not in the EEA, Switzerland or the UK.</label>
-        </div>
-        <button type="button" id="ai-sample-button" class="secondary">Run AI sample</button>
-      </div>
-      {% endif %}
     </form>
 
     <section id="results-placeholder" class="placeholder">
@@ -99,13 +90,17 @@
 
         <p id="ai-note" class="ai-note" hidden></p>
         <section id="ai-analysis" class="ai-analysis" aria-labelledby="ai-heading" hidden>
-          <h3 id="ai-heading">AI analysis</h3>
-          <ul id="ai-strengths"></ul>
-          <div id="ai-unmet">
-            <h4>Requirements the resume does not show</h4>
-            <ul id="ai-unmet-list"></ul>
+          <h3 id="ai-heading">AI feedback</h3>
+          <p id="ai-overview"></p>
+          <div>
+            <h4>What works for you</h4>
+            <ul id="ai-strengths"></ul>
           </div>
-          <p class="hint">Written by <span id="ai-provider"></span> and checked against the quoted words. It can still be wrong, and it does not affect the score.</p>
+          <div>
+            <h4>What to work on</h4>
+            <ul id="ai-suggestions"></ul>
+          </div>
+          <p class="hint">Written by <span id="ai-provider"></span> from the skills and scores on this page, without seeing your resume. It can be wrong, and it does not affect the score.</p>
         </section>
 
         <h3>Score breakdown</h3>

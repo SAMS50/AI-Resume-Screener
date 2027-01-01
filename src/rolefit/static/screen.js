@@ -18,11 +18,10 @@ const placeholder = document.getElementById("results-placeholder");
 const placeholderTitle = document.getElementById("placeholder-title");
 
 const AI_FALLBACK_NOTES = {
-  daily_limit: "Today's limit for AI analysis has been reached.",
-  no_evidence: "No resume passage relates to the job description, so there was nothing for the AI to analyze.",
+  daily_limit: "Today's limit for AI feedback has been reached.",
+  no_skills: "No known skills were recognized in the job description, so there was nothing for the AI to comment on.",
   rate_limited: "The AI service is busy.",
-  unsafe_input: "The text contains instructions aimed at AI tools, so it was not sent.",
-  unsupported: "The AI's answer could not be confirmed against the resume, so it is not shown.",
+  unsupported: "The AI's answer did not fit the screening result, so it is not shown.",
 };
 
 let currentRequest = null;
@@ -115,12 +114,6 @@ function requestAnalysis(signal) {
   return postForm(path, buildRequestBody(), signal);
 }
 
-function requestSampleAnalysis(signal) {
-  const body = new FormData();
-  body.append("is_eligible", "true");
-  return postForm("/api/analyze/sample", body, signal);
-}
-
 async function postForm(path, body, signal) {
   let response;
   try {
@@ -198,22 +191,26 @@ function renderAiAnalysis({ ai_analysis: analysis, fallback_reason: reason }) {
   const note = document.getElementById("ai-note");
   note.hidden = !reason;
   if (reason) {
-    const cause = AI_FALLBACK_NOTES[reason] ?? "The AI analysis is not available right now.";
+    const cause = AI_FALLBACK_NOTES[reason] ?? "AI feedback is not available right now.";
     note.textContent = `${cause} This result comes from the NLP engine alone.`;
   }
   if (!analysis) return;
 
-  const strengths = analysis.strengths.map(({ claim, quote, job_need: need }) => {
-    const item = createElement("li", claim);
-    if (need) item.append(createElement("p", `Relates to: ${need}`));
-    item.append(createElement("q", quote));
+  document.getElementById("ai-overview").textContent = analysis.overview;
+  renderAiComments("ai-strengths", analysis.strengths);
+  renderAiComments("ai-suggestions", analysis.suggestions);
+  document.getElementById("ai-provider").textContent = analysis.provider;
+}
+
+function renderAiComments(listId, comments) {
+  const items = comments.map(({ skills, comment }) => {
+    const item = createElement("li", "");
+    item.append(createElement("strong", skills.join(", ")), createElement("p", comment));
     return item;
   });
-  document.getElementById("ai-strengths").replaceChildren(...strengths);
-  const unmet = analysis.unmet_requirements.map((text) => createElement("li", text));
-  document.getElementById("ai-unmet-list").replaceChildren(...unmet);
-  document.getElementById("ai-unmet").hidden = unmet.length === 0;
-  document.getElementById("ai-provider").textContent = analysis.provider;
+  const list = document.getElementById(listId);
+  list.replaceChildren(...items);
+  list.parentElement.hidden = items.length === 0;
 }
 
 function renderEvidence(evidence) {
@@ -257,13 +254,12 @@ function renderResult(result) {
   }
 }
 
-async function showAnalysis(requestResult, tagPrefix = "") {
+async function showAnalysis() {
   const request = new AbortController();
   currentRequest = request;
   setLoading(true);
   try {
-    renderResult(await requestResult(request.signal));
-    document.getElementById("source-tag").prepend(tagPrefix);
+    renderResult(await requestAnalysis(request.signal));
   } catch (error) {
     if (error.name !== "AbortError") showError(error.message);
   } finally {
@@ -276,7 +272,7 @@ form.addEventListener("submit", (event) => {
   showResults(false);
   const inputError = findInputError();
   showError(inputError);
-  if (!inputError) showAnalysis(requestAnalysis);
+  if (!inputError) showAnalysis();
 });
 
 form.addEventListener("reset", () => {
@@ -289,22 +285,12 @@ form.addEventListener("reset", () => {
   setTimeout(updateResumeInput);
 });
 
-function fillSample() {
+document.getElementById("sample-button").addEventListener("click", () => {
+  const wantsAi = aiConsent?.checked;
   form.reset();
   resumeText.value = sample.resume;
   jobDescription.value = sample.job;
-}
-
-document.getElementById("sample-button").addEventListener("click", fillSample);
-document.getElementById("ai-sample-button")?.addEventListener("click", () => {
-  const eligible = document.getElementById("ai-eligible");
-  if (!eligible.checked) {
-    showError("Confirm your age and location to run the AI sample.");
-    return;
-  }
-  fillSample();
-  eligible.checked = true;
-  showAnalysis(requestSampleAnalysis, "Fictional sample, ");
+  if (wantsAi) aiConsent.checked = true;
 });
 
 for (const option of form.elements["resume-source"]) {

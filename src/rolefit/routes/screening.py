@@ -4,9 +4,8 @@ from typing import Annotated
 from fastapi import APIRouter, Form
 
 from rolefit.core.exceptions import InvalidInputError
-from rolefit.dependencies.ai import AvailableAIAnalyzer, SampleAnalyzer
+from rolefit.dependencies.ai import AvailableAIAnalyzer
 from rolefit.dependencies.screening import ScreeningInput, ValidScreeningInput
-from rolefit.example import SAMPLE_JOB, SAMPLE_RESUME
 from rolefit.rag.retrieval import find_evidence
 from rolefit.schemas.errors import LegacyErrorResponse, error_responses
 from rolefit.schemas.screening import (
@@ -14,7 +13,7 @@ from rolefit.schemas.screening import (
     EvidenceScreeningResponse,
     ScreeningResponse,
 )
-from rolefit.services.ai_analysis import AIAnalyzer, AnalysisUnavailableError
+from rolefit.services.ai_analysis import AnalysisUnavailableError
 from rolefit.services.scoring import ScreeningResult, screen_resume
 from rolefit.services.summarizer import summarize
 
@@ -27,16 +26,9 @@ router = APIRouter(
 AIConsent = Annotated[
     bool,
     Form(
-        description="Must be true to send the job description and resume passages to "
-        "the AI provider"
-    ),
-]
-
-Eligibility = Annotated[
-    bool,
-    Form(
-        description="Must be true to confirm being 18 or older and outside the EEA, "
-        "Switzerland and the UK, as Google requires for its free tier"
+        description="Must be true to send the skill names and rounded scores to the AI "
+        "provider, and to confirm being 18 or older and outside the EEA, Switzerland "
+        "and the UK, as Google requires for its free tier"
     ),
 ]
 
@@ -68,52 +60,27 @@ def analyze_with_evidence(submission: ValidScreeningInput) -> EvidenceScreeningR
     )
 
 
-@router.post("/analyze/enhanced", summary="Screen a resume with optional AI analysis")
+@router.post("/analyze/enhanced", summary="Screen a resume and add AI feedback")
 def analyze_with_ai(
     submission: ValidScreeningInput,
     ai_analyzer: AvailableAIAnalyzer,
     ai_consent: AIConsent = False,
 ) -> EnhancedScreeningResponse:
-    """Works like `/api/analyze/evidence` and adds findings written by a model.
+    """Works like `/api/analyze/evidence` and adds feedback written by a model.
 
-    The score, skills and summary never depend on the model. If the AI analysis
-    fails, the response is still successful and `fallback_reason` says why.
+    The model receives the skill names and rounded scores, never the submitted texts.
+    The score, skills and summary do not depend on it. If the AI feedback fails, the
+    response is still successful and `fallback_reason` says why.
     """
     if not ai_consent:
         raise InvalidInputError(
-            "Agree to send the text to the AI provider, or use the standard analysis."
+            "Confirm the AI feedback conditions, or use the standard analysis."
         )
-    return _screen_with_ai(submission, ai_analyzer)
-
-
-@router.post(
-    "/analyze/sample", summary="Run a live AI analysis of the fictional sample"
-)
-def analyze_sample(
-    analyzer: SampleAnalyzer, is_eligible: Eligibility = False
-) -> EnhancedScreeningResponse:
-    """Screens the built-in fictional resume. Accepts no resume or job description.
-
-    If the AI analysis fails, the response is still successful and `fallback_reason`
-    says why.
-    """
-    if not is_eligible:
-        raise InvalidInputError(
-            "Confirm your age and location, or use the standard analysis."
-        )
-    return _screen_with_ai(ScreeningInput(SAMPLE_RESUME, SAMPLE_JOB), analyzer)
-
-
-def _screen_with_ai(
-    submission: ScreeningInput, ai_analyzer: AIAnalyzer | None
-) -> EnhancedScreeningResponse:
     result = screen_resume(submission.resume, submission.job_description)
     analysis = reason = None
     if ai_analyzer:
         try:
-            analysis = ai_analyzer.analyze(
-                submission.resume, submission.job_description, result
-            )
+            analysis = ai_analyzer.analyze(result)
         except AnalysisUnavailableError as error:
             reason = error.reason
     else:

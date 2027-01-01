@@ -14,7 +14,7 @@ class DailyUsage(Protocol):
 
 
 class InMemoryDailyUsage:
-    """Loses its count on restart, so it cannot protect a public deployment."""
+    """Loses its count on restart, so it cannot protect against costs."""
 
     def __init__(self, limit: int, today: Callable[[], date] = today_utc) -> None:
         self._limit = limit
