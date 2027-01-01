@@ -250,17 +250,23 @@ def test_missing_configuration_falls_back():
     ],
     ids=["remote", "proxied", "unknown"],
 )
-def test_text_is_never_sent_for_visitors_of_a_deployment(client, headers):
+def test_ai_analysis_is_available_for_deployment_visitors(client, headers):
     provider = FakeProvider(GOOD_OUTPUT)
     app_client = make_client(provider, client=client)
 
     response = app_client.post(
-        "/api/analyze/enhanced", data=SAMPLE | {"ai_consent": "true"}, headers=headers
+        "/api/analyze/enhanced",
+        data=SAMPLE | {"ai_consent": "true"},
+        headers=headers,
     )
 
-    assert response.json()["fallback_reason"] == "unavailable"
-    assert provider.requests == []
-    assert 'id="ai-consent"' not in app_client.get("/screen", headers=headers).text
+    assert response.status_code == 200
+    result = response.json()
+    assert result["fallback_reason"] is None
+    assert result["analysis_source"] == "nlp_and_llm"
+    assert result["ai_analysis"] is not None
+    assert len(provider.requests) == 1
+    assert 'id="ai-consent"' in app_client.get("/screen", headers=headers).text
 
 
 def test_workspace_names_the_provider_and_leaves_consent_unchecked():
