@@ -348,6 +348,55 @@ tr:nth-child(2) td:first-child::before {
   accent-color: var(--forest);
 }
 
+.ai-option label {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ai-option p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.text-link,
+.text-link:hover:enabled {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  box-shadow: none;
+  color: var(--green);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.consent-dialog {
+  width: min(440px, calc(100% - 32px));
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--ivory);
+  box-shadow: var(--shadow);
+  color: var(--charcoal);
+  font-size: 0.9375rem;
+}
+
+.consent-dialog::backdrop {
+  background: rgb(23 37 31 / 45%);
+}
+
+.consent-dialog h2 {
+  color: var(--forest);
+  font-size: 1.5rem;
+}
+
+.consent-dialog p {
+  margin: 12px 0 0;
+}
+
 .ai-analysis,
 .ai-note {
   margin: 0 0 18px;

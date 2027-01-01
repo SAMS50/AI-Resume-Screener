@@ -13,6 +13,7 @@ const analyzeButton = document.getElementById("analyze-button");
 const loading = document.getElementById("loading");
 const errorMessage = document.getElementById("error");
 const aiConsent = document.getElementById("ai-consent");
+const consentDialog = document.getElementById("consent-dialog");
 const results = document.getElementById("results");
 const placeholder = document.getElementById("results-placeholder");
 const placeholderTitle = document.getElementById("placeholder-title");
@@ -28,6 +29,7 @@ const AI_FALLBACK_NOTES = {
 const TOPIC_LABELS = { skills: "Skills", project: "Project", experience: "Experience" };
 
 let currentRequest = null;
+let hasAcceptedConsent = false;
 
 function resumeSource() {
   return form.elements["resume-source"].value;
@@ -298,6 +300,26 @@ document.getElementById("sample-button").addEventListener("click", () => {
   jobDescription.value = sample.job;
   if (wantsAi) aiConsent.checked = true;
 });
+
+if (aiConsent) {
+  aiConsent.checked = false;
+  aiConsent.addEventListener("change", () => {
+    if (!aiConsent.checked || hasAcceptedConsent) return;
+    aiConsent.checked = false;
+    consentDialog.showModal();
+  });
+  document.getElementById("consent-link").addEventListener("click", () => {
+    consentDialog.showModal();
+  });
+  document.getElementById("consent-accept").addEventListener("click", () => {
+    hasAcceptedConsent = true;
+    aiConsent.checked = true;
+    consentDialog.close();
+  });
+  document.getElementById("consent-cancel").addEventListener("click", () => {
+    consentDialog.close();
+  });
+}
 
 for (const option of form.elements["resume-source"]) {
   option.addEventListener("change", () => {

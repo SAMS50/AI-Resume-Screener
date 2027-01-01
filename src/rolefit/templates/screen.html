@@ -37,10 +37,13 @@
       </div>
 
       {% if ai_provider %}
-      <label class="ai-option">
+      <div class="ai-option">
         <input type="checkbox" id="ai-consent">
-        <span><strong>Add AI feedback.</strong> Sends up to five resume passages, the job description and the scores to {{ ai_provider }}, which may store, review and learn from them. I confirm that the text is fictional or holds no personal or confidential information, and that I am 18 or older and not in the EEA, Switzerland or the UK.</span>
-      </label>
+        <div>
+          <label for="ai-consent">Enable AI feedback</label>
+          <p>Get personalized insights powered by {{ ai_provider }}. <button type="button" id="consent-link" class="text-link">Privacy &amp; consent</button></p>
+        </div>
+      </div>
       {% endif %}
 
       <div class="actions">
@@ -121,6 +124,18 @@
     </section>
   </div>
 </div>
+
+{% if ai_provider %}
+<dialog id="consent-dialog" class="consent-dialog" aria-labelledby="consent-heading">
+  <h2 id="consent-heading">Privacy &amp; consent</h2>
+  <p>AI feedback sends up to five resume passages, the job description and the scores to {{ ai_provider }}, which may store, review and learn from them.</p>
+  <p>I confirm that the text is fictional or holds no personal or confidential information, and that I am 18 or older and not in the EEA, Switzerland or the UK.</p>
+  <div class="actions">
+    <button type="button" id="consent-accept">Accept and enable</button>
+    <button type="button" id="consent-cancel" class="secondary">Cancel</button>
+  </div>
+</dialog>
+{% endif %}
 {% endblock %}
 
 {% block scripts %}

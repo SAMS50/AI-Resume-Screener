@@ -274,6 +274,7 @@ def test_workspace_names_the_provider_and_leaves_consent_unchecked():
 
     assert '<input type="checkbox" id="ai-consent">' in page
     assert "the scores to Fake AI" in page
+    assert '<dialog id="consent-dialog"' in page
 
 
 def test_a_configured_key_creates_the_gemini_provider():

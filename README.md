@@ -96,7 +96,7 @@ The suite has 322 tests: 303 unit and integration tests and 19 end-to-end tests.
 ## Data Handling
 
 - Resumes, job descriptions and results are not stored by RoleFit, and their content is not logged.
-- Nothing is sent to Gemini unless the user ticks **Add AI feedback**. This applies to the live app too.
+- Nothing is sent to Gemini unless the user accepts the disclosure and ticks **Enable AI feedback**. This applies to the live app too.
 - With AI feedback, Google receives up to five resume passages, up to 6,000 characters of the job description, the skill lists and the scores.
 - Email addresses, phone numbers and links are removed first, and so is a name on the first line of the resume. Other names, employers and schools can remain.
 - On Gemini's free tier, Google may use this content to improve its products and have people review it. Its [terms](https://ai.google.dev/gemini-api/terms) forbid submitting sensitive, confidential or personal information.
