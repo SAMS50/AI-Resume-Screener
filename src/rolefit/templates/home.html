@@ -4,43 +4,18 @@
 {% block body_class %}home{% endblock %}
 
 {% block content %}
-<svg class="backdrop" viewBox="0 0 1440 900" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
-  <path class="shape shape-sage" d="M812 -80C700 60 742 190 684 322C622 462 640 640 786 752C930 864 1180 1010 1560 960V-80Z"/>
-  <path class="shape shape-deep" d="M1540 520C1400 520 1330 590 1262 690C1196 786 1090 800 1040 980H1540Z"/>
-  <g class="shape shape-lines">
-    <path d="M880 -80C780 70 824 196 766 330C704 470 730 610 858 706C1000 812 1230 900 1560 860"/>
-    <path d="M950 -80C860 80 906 202 850 338C790 480 822 584 932 660C1070 756 1270 800 1560 760"/>
-    <path d="M1022 -80C942 90 988 208 934 346C878 488 914 556 1006 614C1140 700 1310 700 1560 660"/>
-  </g>
+<svg class="backdrop" viewBox="0 -22 900 782" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+  <circle cx="900" cy="420" r="400"/>
+  <circle cx="560" cy="820" r="400"/>
+  <circle cx="1000" cy="900" r="400"/>
 </svg>
 
 <div class="container hero">
-  <div class="hero-copy">
-    <h1><span>Find the right fit.</span> <span>See beyond the resume.</span></h1>
-    <p class="lead">Understand candidate relevance, discover skill gaps and make more informed decisions.</p>
+  <h1><span>Find the right fit.</span> <span>See beyond the resume.</span></h1>
+  <p class="lead">Understand candidate relevance, discover skill gaps and make more informed decisions.</p>
+  <div class="hero-actions">
     <a class="button large" href="/screen">Get started</a>
+    <a href="/how-it-works">See how it works</a>
   </div>
-
-  <figure class="stage">
-    <div class="sheet" aria-hidden="true">{{ example.resume_html }}</div>
-    <div class="result">
-      <div class="result-head">
-        {{ ui.score_ring(example.match_score) }}
-        <div>
-          <p class="result-title">{{ example.job_title }}</p>
-          <p>{{ example.matched_skills|length }} of {{ example.job_skill_count }} job skills detected</p>
-        </div>
-      </div>
-      <div class="result-body">
-        <p class="label">Matched skills</p>
-        {{ ui.skill_tags(example.matched_skills, "matched") }}
-      </div>
-    </div>
-    <div class="gaps">
-      <p class="label">Not detected</p>
-      {{ ui.skill_tags(example.missing_skills, "missing") }}
-    </div>
-    <figcaption>Sample analysis</figcaption>
-  </figure>
 </div>
 {% endblock %}

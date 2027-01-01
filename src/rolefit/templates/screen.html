@@ -9,8 +9,8 @@
   <div class="workspace-columns">
     <form id="screening-form" novalidate>
       <div class="inputs">
-        <section class="card" aria-labelledby="resume-heading">
-          <div class="card-header">
+        <section class="field" aria-labelledby="resume-heading">
+          <div class="field-header">
             <h2 id="resume-heading">Resume</h2>
             <fieldset class="source-selector">
               <legend class="visually-hidden">Resume source</legend>
@@ -28,8 +28,8 @@
           </label>
         </section>
 
-        <section class="card" aria-labelledby="job-heading">
-          <div class="card-header">
+        <section class="field" aria-labelledby="job-heading">
+          <div class="field-header">
             <h2 id="job-heading">Job description</h2>
           </div>
           <textarea id="job-description" aria-labelledby="job-heading" maxlength="50000" placeholder="Paste the job description here"></textarea>
@@ -106,20 +106,22 @@
           <p class="hint">Written by <span id="ai-provider"></span> from the retrieved passages. Facts under Strengths are checked against the quotes, but the advice is an opinion. It does not affect the score.</p>
         </section>
 
-        <h3>Score breakdown</h3>
-        <div id="points-bar" class="points-bar" aria-hidden="true"></div>
-        <table>
-          <thead>
-            <tr><th scope="col">Component</th><th scope="col">Value</th><th scope="col">Weight</th><th scope="col">Points</th></tr>
-          </thead>
-          <tbody id="breakdown"></tbody>
-        </table>
-        <p id="mode-note" class="hint"></p>
+        <section aria-labelledby="breakdown-heading">
+          <h3 id="breakdown-heading">Score breakdown</h3>
+          <div id="points-bar" class="points-bar" aria-hidden="true"></div>
+          <table>
+            <thead>
+              <tr><th scope="col">Component</th><th scope="col">Value</th><th scope="col">Weight</th><th scope="col">Points</th></tr>
+            </thead>
+            <tbody id="breakdown"></tbody>
+          </table>
+          <p id="mode-note" class="hint"></p>
+        </section>
         <details id="evidence" class="evidence">
           <summary>Related resume passages <span id="evidence-count" class="count"></span></summary>
           <ol id="evidence-list"></ol>
         </details>
-        <p class="hint"><a href="/about#limits">About this score</a></p>
+        <p class="hint score-note"><a href="/about#limits">About this score</a></p>
       </div>
     </section>
   </div>

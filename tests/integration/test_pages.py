@@ -57,7 +57,7 @@ def test_home_links_to_pages_instead_of_sections():
     assert not any(url.startswith("/#") for url in urls)
 
 
-@pytest.mark.parametrize("path", ["/", "/features", "/how-it-works"])
+@pytest.mark.parametrize("path", ["/features", "/how-it-works"])
 def test_published_example_matches_the_api_result(path):
     fields = {"resume_text": SAMPLE_RESUME, "job_description": SAMPLE_JOB}
     result = client.post("/api/analyze", data=fields).json()
@@ -67,6 +67,10 @@ def test_published_example_matches_the_api_result(path):
     assert str(result["match_score"]) in page
     for skill in result["matched_skills"] + result["missing_skills"]:
         assert f">{skill}</li>" in page
+
+
+def test_home_leads_to_the_workspace():
+    assert '<a class="button large" href="/screen">' in client.get("/").text
 
 
 def test_workspace_breakdown_uses_the_scoring_weights():

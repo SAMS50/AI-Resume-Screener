@@ -1,7 +1,14 @@
 @font-face {
-  font-family: "Newsreader";
-  src: url("fonts/newsreader-latin.woff2") format("woff2");
-  font-weight: 400 500;
+  font-family: "Manrope";
+  src: url("fonts/manrope-latin.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geist";
+  src: url("fonts/geist-latin.woff2") format("woff2");
+  font-weight: 400 800;
   font-display: swap;
 }
 
@@ -9,18 +16,18 @@
   --forest: #183d32;
   --green: #32634f;
   --sage: #dde8dc;
-  --ivory: #f7f8f3;
+  --ivory: #f8f6ee;
   --charcoal: #17251f;
-  --white: #ffffff;
-  --muted: #4f5e56;
-  --border: #d5ddd2;
-  --control-border: #83938a;
+  --white: #fffefa;
+  --muted: #415048;
+  --border: #d9dccf;
+  --rule: #b3bdae;
+  --control-border: #75857b;
   --error: #9b2323;
   --missing: #704700;
-  --missing-border: #e6cf9c;
-  --missing-soft: #fbf3df;
-  --display: "Newsreader", Georgia, serif;
-  --shadow: 0 1px 2px rgb(23 37 31 / 5%), 0 12px 32px rgb(23 37 31 / 9%);
+  --missing-border: #c0a064;
+  --display: "Manrope", system-ui, sans-serif;
+  --body: "Geist", system-ui, sans-serif;
   --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
 }
 
@@ -48,9 +55,10 @@ body {
   min-height: 100vh;
   min-height: 100svh;
   margin: 0;
-  background: var(--ivory);
+  background: var(--ivory) url("grain.svg");
   color: var(--charcoal);
-  font: 1rem/1.55 system-ui, "Segoe UI", sans-serif;
+  font: 1rem/1.6 var(--body);
+  -webkit-font-smoothing: antialiased;
 }
 
 main {
@@ -69,24 +77,31 @@ h3 {
 }
 
 h1,
-h2 {
+h2,
+h3 {
   font-family: var(--display);
-  font-weight: 400;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
 }
 
 h1 {
   color: var(--forest);
-  font-size: clamp(2.25rem, 5vw, 3.5rem);
+  font-size: clamp(2.25rem, 5vw, 4rem);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  word-spacing: 0.06em;
+  line-height: 1.05;
 }
 
 h2 {
-  font-size: 2rem;
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
 }
 
 h3 {
   font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   line-height: 1.3;
 }
 
@@ -113,10 +128,10 @@ mark {
 
 .container {
   width: 100%;
-  max-width: 1240px;
+  max-width: 1280px;
   margin: 0 auto;
-  padding-right: 32px;
-  padding-left: 32px;
+  padding-right: 40px;
+  padding-left: 40px;
 }
 
 .hint {
@@ -137,7 +152,7 @@ mark {
   left: 16px;
   z-index: 3;
   padding: 8px 16px;
-  border-radius: 20px;
+  border-radius: 6px;
   background: var(--white);
 }
 
@@ -148,28 +163,23 @@ mark {
 button,
 .button {
   display: inline-block;
-  padding: 9px 20px;
+  padding: 10px 20px;
   border: 1px solid var(--forest);
-  border-radius: 999px;
+  border-radius: 6px;
   background: var(--forest);
   color: var(--white);
   font: inherit;
   font-size: 0.9375rem;
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 200ms, border-color 200ms, transform 200ms;
+  transition: background-color 150ms, border-color 150ms;
 }
 
 button:hover:enabled,
 .button:hover {
   border-color: var(--green);
   background: var(--green);
-}
-
-button:active:enabled,
-.button:active {
-  transform: scale(0.98);
 }
 
 button.secondary {
@@ -189,8 +199,8 @@ button:disabled {
 }
 
 .button.large {
-  padding: 14px 32px;
-  font-size: 1.0625rem;
+  padding: 15px 30px;
+  font-size: 1rem;
 }
 
 .score {
@@ -207,7 +217,7 @@ button:disabled {
 
 .score circle {
   fill: none;
-  stroke-width: 7;
+  stroke-width: 6;
 }
 
 .score-track {
@@ -215,7 +225,7 @@ button:disabled {
 }
 
 .score-ring {
-  stroke: var(--green);
+  stroke: var(--forest);
 }
 
 .score p {
@@ -232,9 +242,11 @@ button:disabled {
 
 .score-value {
   font-family: var(--display);
-  font-size: 2.1em;
-  letter-spacing: -0.02em;
-  line-height: 1;
+  color: var(--forest);
+  font-size: 2em;
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 1.1;
 }
 
 .tags {
@@ -247,63 +259,28 @@ button:disabled {
 }
 
 .tags li {
-  padding: 0.2em 0.8em;
+  padding: 0.15em 0.65em;
   border: 1px solid;
-  border-radius: 999px;
+  border-radius: 4px;
   font-size: 0.8125em;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .matched li {
-  border-color: #b9cfbd;
-  background: #e8f0e7;
+  border-color: #9db5a3;
   color: var(--forest);
 }
 
 .missing li {
   border-color: var(--missing-border);
-  background: var(--missing-soft);
+  border-style: dashed;
   color: var(--missing);
-}
-
-.result {
-  overflow: hidden;
-  border-radius: 16px;
-  background: var(--white);
-  box-shadow: var(--shadow);
-}
-
-.result-head {
-  display: flex;
-  align-items: center;
-  gap: 1.1em;
-  padding: 1.3em;
-  background: var(--forest);
-  color: var(--sage);
-}
-
-.result .score-track {
-  stroke: #315a4c;
-}
-
-.result .score-ring {
-  stroke: var(--sage);
-}
-
-.result .score-value {
-  color: var(--white);
-}
-
-.result-body {
-  padding: 1.1em 1.3em 1.5em;
 }
 
 .points-bar {
   display: flex;
   gap: 2px;
-  height: 8px;
-  overflow: hidden;
-  border-radius: 4px;
+  height: 6px;
   background: var(--sage);
 }
 
@@ -328,13 +305,16 @@ button:disabled {
 
 .sheet::first-line {
   font-family: var(--display);
-  font-size: 1.6em;
-  line-height: 1.4;
+  font-size: 1.4em;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.5;
 }
 
 .site-header {
   position: relative;
   z-index: 2;
+  border-bottom: 1px solid var(--border);
 }
 
 .site-header .container {
@@ -342,35 +322,17 @@ button:disabled {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  min-height: 72px;
+  min-height: 88px;
 }
 
 .brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
   color: var(--forest);
   font-family: var(--display);
-  font-size: 1.625rem;
-  font-weight: 500;
-  letter-spacing: -0.025em;
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: -0.05em;
   line-height: 1;
   text-decoration: none;
-}
-
-.mark {
-  width: 36px;
-  height: 24px;
-}
-
-.mark path {
-  fill: var(--green);
-}
-
-.mark circle {
-  fill: none;
-  stroke: var(--forest);
-  stroke-width: 1.8;
 }
 
 nav {
@@ -380,22 +342,18 @@ nav {
   gap: 8px 32px;
 }
 
-nav a:not(.button) {
+nav a {
   padding: 4px 0;
-  background: linear-gradient(currentcolor, currentcolor) 0 100% / 0 1.5px no-repeat;
+  border-bottom: 1px solid transparent;
   color: var(--charcoal);
   font-size: 0.9375rem;
   text-decoration: none;
-  transition: background-size 250ms var(--ease);
+  transition: border-color 150ms;
 }
 
-nav a:not(.button):hover,
+nav a:hover,
 nav a[aria-current] {
-  background-size: 100% 1.5px;
-}
-
-nav a[aria-current] {
-  font-weight: 600;
+  border-bottom-color: currentcolor;
 }
 
 .menu-button {
@@ -403,7 +361,6 @@ nav a[aria-current] {
 }
 
 .site-footer {
-  position: relative;
   color: var(--muted);
   font-size: 0.8125rem;
 }
@@ -414,15 +371,15 @@ nav a[aria-current] {
   align-items: center;
   justify-content: space-between;
   gap: 4px 32px;
-  padding-top: 12px;
-  padding-bottom: 14px;
+  padding-top: 20px;
+  padding-bottom: 20px;
 }
 
 .site-footer nav {
   gap: 4px 24px;
 }
 
-.site-footer nav a:not(.button) {
+.site-footer nav a {
   color: inherit;
   font-size: inherit;
 }
@@ -434,7 +391,7 @@ nav a[aria-current] {
   }
 
   .site-header .container {
-    min-height: 64px;
+    min-height: 72px;
   }
 
   .has-menu .menu-button {
@@ -462,31 +419,20 @@ nav a[aria-current] {
     gap: 12px;
     padding: 20px;
     border: 1px solid var(--border);
-    border-radius: 16px;
-    background: var(--white);
-    box-shadow: var(--shadow);
+    border-radius: 8px;
+    background: var(--ivory);
   }
 
-  .menu-open #site-nav a:not(.button) {
+  .menu-open #site-nav a {
     justify-self: start;
     font-size: 1.0625rem;
-  }
-
-  .menu-open #site-nav .button {
-    text-align: center;
   }
 }
 
 @keyframes rise {
   from {
     opacity: 0;
-    translate: 0 16px;
-  }
-}
-
-@keyframes float {
-  to {
-    translate: 0 -10px;
+    translate: 0 8px;
   }
 }
 
@@ -499,7 +445,6 @@ nav a[aria-current] {
 @keyframes tag-in {
   from {
     opacity: 0;
-    transform: scale(0.9);
   }
 }
 
@@ -510,8 +455,8 @@ nav a[aria-current] {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  main > .container:not(.hero) {
-    animation: rise 450ms var(--ease) backwards;
+  main > .container {
+    animation: rise 400ms var(--ease) backwards;
   }
 
   .score-ring {
