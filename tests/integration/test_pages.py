@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 
 from rolefit.example import SAMPLE_JOB, SAMPLE_RESUME
 from rolefit.main import app
+from rolefit.routes.pages import STATIC_DIR
 from rolefit.services.scoring import SKILL_WEIGHT, TEXT_WEIGHT
 
 PAGES = ("/", "/features", "/how-it-works", "/screen", "/about")
@@ -60,7 +61,7 @@ def test_home_links_to_pages_instead_of_sections():
 @pytest.mark.parametrize("path", ["/features", "/how-it-works"])
 def test_published_example_matches_the_api_result(path):
     fields = {"resume_text": SAMPLE_RESUME, "job_description": SAMPLE_JOB}
-    result = client.post("/api/analyze", data=fields).json()
+    result = client.post("/api/analyze/evidence", data=fields).json()
 
     page = client.get(path).text
 
@@ -83,6 +84,15 @@ def test_workspace_breakdown_uses_the_scoring_weights():
     }
 
 
+def test_workspace_calls_only_existing_endpoints():
+    script = (STATIC_DIR / "screen.js").read_text(encoding="utf-8")
+    called = set(re.findall(r'"(/api/[^"]+)"', script))
+
+    assert called == {"/api/analyze/evidence", "/api/analyze/enhanced"}
+    assert called <= set(app.openapi()["paths"])
+
+
 def test_api_documentation_stays_available():
     assert client.get("/docs").status_code == 200
-    assert "/api/analyze" in client.get("/openapi.json").json()["paths"]
+    paths = client.get("/openapi.json").json()["paths"]
+    assert {"/api/analyze/evidence", "/api/analyze/enhanced", "/health"} == set(paths)

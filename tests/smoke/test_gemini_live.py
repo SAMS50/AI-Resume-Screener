@@ -11,7 +11,7 @@ from rolefit.core.settings import Settings
 from rolefit.example import SAMPLE_JOB, SAMPLE_RESUME
 from rolefit.llm.gemini import GeminiProvider
 from rolefit.llm.usage import InMemoryDailyUsage
-from rolefit.services.ai_analysis import AIAnalyzer
+from rolefit.services.ai_analysis import AIAnalyzer, find_private_evidence
 from rolefit.services.scoring import screen_resume
 
 pytestmark = pytest.mark.skipif(
@@ -34,7 +34,12 @@ def test_feedback_is_grounded_in_each_resume():
     analyzer = AIAnalyzer(provider, InMemoryDailyUsage(limit=2))
 
     first, second = (
-        analyzer.analyze(resume, SAMPLE_JOB, screen_resume(resume, SAMPLE_JOB))
+        analyzer.analyze(
+            find_private_evidence(resume, SAMPLE_JOB),
+            resume,
+            SAMPLE_JOB,
+            screen_resume(resume, SAMPLE_JOB),
+        )
         for resume in (SAMPLE_RESUME, OTHER_RESUME)
     )
 

@@ -23,10 +23,12 @@ def test_pages_are_served(http, path):
 
 def test_text_and_pdf_give_the_same_result(http):
     from_text = http.post(
-        "/api/analyze", data={"resume_text": RESUME, "job_description": JOB}
+        "/api/analyze/evidence", data={"resume_text": RESUME, "job_description": JOB}
     )
     from_pdf = http.post(
-        "/api/analyze", data={"job_description": JOB}, files=upload(make_pdf(RESUME))
+        "/api/analyze/evidence",
+        data={"job_description": JOB},
+        files=upload(make_pdf(RESUME)),
     )
 
     assert from_text.status_code == from_pdf.status_code == 200
@@ -37,7 +39,7 @@ def test_text_and_pdf_give_the_same_result(http):
 
 def test_job_without_known_skills_falls_back_to_text_similarity(http):
     response = http.post(
-        "/api/analyze",
+        "/api/analyze/evidence",
         data={"resume_text": RESUME, "job_description": "Florist for weddings."},
     )
 
@@ -60,7 +62,7 @@ def test_job_without_known_skills_falls_back_to_text_similarity(http):
 def test_invalid_requests_return_a_readable_error(http, fields, content, status):
     files = upload(content) if content is not None else None
 
-    response = http.post("/api/analyze", data=fields, files=files)
+    response = http.post("/api/analyze/evidence", data=fields, files=files)
 
     assert response.status_code == status
     assert isinstance(response.json()["detail"], str)

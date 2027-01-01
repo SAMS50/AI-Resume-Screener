@@ -2,9 +2,9 @@
 
 Interactive documentation is served at `/docs` (Swagger UI) and `/redoc`. The same contract is exported to [openapi.json](openapi.json).
 
-## POST /api/analyze
+## POST /api/analyze/evidence
 
-Screens a resume against a job description. The request is a form, either `multipart/form-data` or, without a file, `application/x-www-form-urlencoded`.
+Screens a resume against a job description and quotes related passages. The workspace page uses this endpoint. The request is a form, either `multipart/form-data` or, without a file, `application/x-www-form-urlencoded`.
 
 | Field | Required | Description |
 |---|---|---|
@@ -13,7 +13,7 @@ Screens a resume against a job description. The request is a form, either `multi
 | `resume_file` | One of the two | Text-based PDF, up to 5 MB |
 
 ```bash
-curl http://127.0.0.1:8000/api/analyze \
+curl http://127.0.0.1:8000/api/analyze/evidence \
   -F "resume_text=Backend developer using Python and PostgreSQL." \
   -F "job_description=Backend developer with Python, PostgreSQL and Docker."
 ```
@@ -27,33 +27,26 @@ curl http://127.0.0.1:8000/api/analyze \
   "text_similarity": 0.669,
   "scoring_mode": "hybrid",
   "summary": "The resume shows relevant skills for this role, including Postgres and Python. However, it gives no evidence of Docker, which makes it a partial match.",
-  "summary_source": "rule_based"
+  "summary_source": "rule_based",
+  "evidence": [
+    {
+      "text": "Backend developer using Python and PostgreSQL.",
+      "relevance": 0.952,
+      "matched_skills": ["Postgres", "Python"]
+    }
+  ]
 }
 ```
 
-The two ratios are shortened here. If the job description has no recognized skills, `scoring_mode` is `text_similarity_only` and `skill_coverage` is `null`.
+The ratios are shortened here. If the job description has no recognized skills, `scoring_mode` is `text_similarity_only` and `skill_coverage` is `null`.
 
-## POST /api/analyze/evidence
-
-Takes the same request and returns the same fields and errors as `/api/analyze`, plus `evidence`: up to three resume passages, most relevant first. The workspace page uses this endpoint.
-
-```json
-"evidence": [
-  {
-    "text": "Backend developer using Python and PostgreSQL.",
-    "relevance": 0.952,
-    "matched_skills": ["Postgres", "Python"]
-  }
-]
-```
-
-`text` is copied from the resume. `relevance` measures shared wording, not quality. The list is empty when nothing in the resume resembles the job description.
+`evidence` holds up to three resume passages, most relevant first. `text` is copied from the resume. `relevance` measures shared wording, not quality. The list is empty when nothing in the resume resembles the job description.
 
 ## POST /api/analyze/enhanced
 
 Takes the same request plus `ai_consent`, which must be `true`. It allows sending up to five resume passages, the job description and the screening results to the AI provider. It also confirms that they hold no personal or confidential information, and that the user is 18 or older and not in the EEA, Switzerland or the UK. Without it the request is rejected with 422 and nothing is sent.
 
-The AI part answers only requests from the computer that runs the app. Others get the NLP result with `fallback_reason` set to `unavailable`.
+Contact details and a name on the first line of the resume are replaced with `[removed]` before passages are chosen, so `evidence` can contain that placeholder here.
 
 The response has the fields of `/api/analyze/evidence` and three more:
 
@@ -87,7 +80,7 @@ The score, skills and `summary` are always computed without the model. If the AI
 
 | Reason | Meaning |
 |---|---|
-| `unavailable` | AI feedback is off, not configured, or requested from another computer |
+| `unavailable` | AI feedback is off or not configured, or personal details were found in the final check |
 | `daily_limit` | Today's limit is used up |
 | `no_evidence` | No resume passage relates to the job description |
 | `unsafe_input` | The job description, or every relevant passage, contains instructions aimed at a model |
@@ -106,8 +99,6 @@ Every error has the same body, with a message that can be shown to the user:
 ```json
 {"detail": "The uploaded file is not a PDF."}
 ```
-
-`/api/analyze` has one exception: when a form field is malformed, such as text sent as `resume_file`, `detail` is the default FastAPI list of issues. Newer endpoints return a message in that case too.
 
 | Status | Cause |
 |---|---|

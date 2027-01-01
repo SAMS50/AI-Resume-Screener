@@ -36,9 +36,10 @@ def test_only_the_api_docs_may_load_scripts_from_a_cdn(client):
 
 def test_api_calls_are_rate_limited(client):
     statuses = [
-        client.post("/api/analyze", data=ANALYSIS).status_code for _ in range(3)
+        client.post("/api/analyze/evidence", data=ANALYSIS).status_code
+        for _ in range(3)
     ]
-    blocked = client.post("/api/analyze", data=ANALYSIS)
+    blocked = client.post("/api/analyze/evidence", data=ANALYSIS)
 
     assert statuses == [200, 200, 200]
     assert blocked.status_code == 429
@@ -48,7 +49,9 @@ def test_api_calls_are_rate_limited(client):
 
 
 def test_requests_that_declare_too_much_are_rejected(client):
-    response = client.post("/api/analyze", content=b"0" * (MAX_REQUEST_BYTES + 1))
+    response = client.post(
+        "/api/analyze/evidence", content=b"0" * (MAX_REQUEST_BYTES + 1)
+    )
 
     assert response.status_code == 413
     assert "too large" in response.json()["detail"]
@@ -61,7 +64,7 @@ def test_streamed_requests_are_cut_off_at_the_limit(client):
             yield b"a" * (1024 * 1024)
 
     response = client.post(
-        "/api/analyze",
+        "/api/analyze/evidence",
         content=body(),
         headers={"Content-Type": "application/x-www-form-urlencoded"},
     )
@@ -72,13 +75,15 @@ def test_streamed_requests_are_cut_off_at_the_limit(client):
 
 def test_logs_describe_the_request_without_its_content(client, caplog):
     with caplog.at_level(logging.INFO, logger="rolefit"):
-        response = client.post("/api/analyze?email=asha@example.com", data=ANALYSIS)
+        response = client.post(
+            "/api/analyze/evidence?email=asha@example.com", data=ANALYSIS
+        )
 
     (record,) = [r for r in caplog.records if r.name == "rolefit"]
     line = JsonFormatter().format(record)
     entry = json.loads(line)
     assert entry["request_id"] == response.headers["X-Request-ID"]
-    assert (entry["method"], entry["route"]) == ("POST", "/api/analyze")
+    assert (entry["method"], entry["route"]) == ("POST", "/api/analyze/evidence")
     assert entry["status"] == 200
     assert entry["duration_ms"] > 0
     assert "asha" not in line

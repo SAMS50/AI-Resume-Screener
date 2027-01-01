@@ -1,7 +1,8 @@
 import pytest
 
+from rolefit.rag.chunking import chunk_text
 from rolefit.services.parser import PdfError, extract_pdf_text, is_pdf
-from tests.pdf_files import make_image_only_pdf, make_pdf
+from tests.pdf_files import make_image_only_pdf, make_pdf, make_resume_pdf
 
 
 def test_extracts_text_from_every_page_and_keeps_line_breaks():
@@ -11,6 +12,26 @@ def test_extracts_text_from_every_page_and_keeps_line_breaks():
         "Asha Example",
         "Python developer",
         "Uses Docker",
+    ]
+
+
+def test_layout_of_a_pdf_resume_survives_extraction():
+    wrapped = "Built APIs in Flask " + "for the booking team " * 8 + "and its partners"
+    pdf = make_resume_pdf(
+        "Asha Example",
+        {"Work History": [wrapped, "Wrote tests"], "Education": ["BSc Physics"]},
+    )
+
+    chunks = [
+        (" ".join(chunk.text.split()), chunk.section)
+        for chunk in chunk_text(extract_pdf_text(pdf))
+    ]
+
+    assert chunks == [
+        ("Asha Example", None),
+        (f"Work History • {wrapped}", "Work history"),
+        ("• Wrote tests", "Work history"),
+        ("Education • BSc Physics", "Education"),
     ]
 
 

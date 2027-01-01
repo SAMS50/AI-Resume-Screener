@@ -8,12 +8,16 @@ from rolefit.core.logging import JsonFormatter
 from rolefit.core.settings import Settings
 from rolefit.example import SAMPLE_JOB, SAMPLE_RESUME
 from rolefit.llm.provider import LLMError
+from rolefit.llm.usage import InMemoryDailyUsage
 from rolefit.main import create_app
+from rolefit.rag.chunking import chunk_text
+from rolefit.rag.retrieval import Evidence
+from rolefit.services.ai_analysis import AIAnalyzer, AnalysisUnavailableError
+from rolefit.services.scoring import screen_resume
 from tests.fake_llm import FakeProvider, make_output
 from tests.pdf_files import make_pdf
 
 SAMPLE = {"resume_text": SAMPLE_RESUME, "job_description": SAMPLE_JOB}
-LOCAL = ("127.0.0.1", 50000)
 SKILLS_CLAIM = ("The resume lists Python, FastAPI and Git.", 0)
 SKILLS_QUOTE = "Python, FastAPI, PostgreSQL, Git"
 GAP = ("Docker", "Run your Library Tracker in Docker and GitHub Actions.")
@@ -23,9 +27,10 @@ GOOD_OUTPUT = make_output(
 )
 
 
-def make_client(provider: FakeProvider | None, client=LOCAL, **settings) -> TestClient:
-    app = create_app(Settings(_env_file=None, **settings), llm_provider=provider)
-    return TestClient(app, client=client)
+def make_client(provider: FakeProvider | None, **settings) -> TestClient:
+    return TestClient(
+        create_app(Settings(_env_file=None, **settings), llm_provider=provider)
+    )
 
 
 def analyze(client: TestClient, consent: str = "true", **fields) -> dict:
@@ -115,7 +120,7 @@ def test_failures_fall_back_to_the_nlp_result(output, reason):
     assert result["analysis_source"] == "nlp"
     assert result["ai_analysis"] is None
     assert result["fallback_reason"] == reason
-    plain = client.post("/api/analyze", data=SAMPLE).json()
+    plain = client.post("/api/analyze/evidence", data=SAMPLE).json()
     assert {name: result[name] for name in plain} == plain
 
 
@@ -130,11 +135,12 @@ def test_nothing_is_sent_without_consent(fields):
     assert provider.requests == []
 
 
-@pytest.mark.parametrize("path", ["/api/analyze", "/api/analyze/evidence"])
-def test_standard_endpoints_never_call_the_provider(path):
+def test_the_standard_endpoint_never_calls_the_provider():
     provider = FakeProvider(GOOD_OUTPUT)
 
-    make_client(provider).post(path, data=SAMPLE | {"ai_consent": "true"})
+    make_client(provider).post(
+        "/api/analyze/evidence", data=SAMPLE | {"ai_consent": "true"}
+    )
 
     assert provider.requests == []
 
@@ -155,6 +161,60 @@ def test_only_relevant_passages_without_personal_details_are_sent():
     assert "built Python services" in sent
     for detail in ("Asha", "asha", "98765", "example.com", "holiday"):
         assert detail not in sent
+
+
+@pytest.mark.parametrize("length", range(0, 320, 7))
+def test_details_are_removed_wherever_a_long_passage_is_cut(length):
+    filler = ("python " * 50)[:length]
+    resume = (
+        f"Asha Example\n\n{filler} call +91 98765 43210 or asha@example.com and ask "
+        f"for Asha Example about python {'python ' * 30}"
+    )
+    provider = FakeProvider(GOOD_OUTPUT)
+
+    analyze(make_client(provider), resume_text=resume, job_description="Python")
+
+    for detail in ("98765", "43210", "asha@", "example.com", "Asha", "Example"):
+        assert detail not in provider.requests[0].data
+
+
+@pytest.mark.parametrize("text", ["Python, asha@example.com", "Python by Asha Example"])
+def test_unfiltered_evidence_is_stopped_before_it_is_sent(text):
+    provider = FakeProvider(GOOD_OUTPUT)
+    usage = InMemoryDailyUsage(limit=1)
+    evidence = [Evidence(text, "Projects", 1.0, ["Python"])]
+    resume = "Asha Example\nPython"
+
+    with pytest.raises(AnalysisUnavailableError, match="unavailable"):
+        AIAnalyzer(provider, usage).analyze(
+            evidence, resume, "Python", screen_resume(resume, "Python")
+        )
+
+    assert provider.requests == []
+    assert usage.reserve()
+
+
+def test_passages_are_retrieved_once_and_shown_as_they_were_sent(monkeypatch):
+    calls = []
+
+    def count_calls(text):
+        calls.append(text)
+        return chunk_text(text)
+
+    monkeypatch.setattr("rolefit.rag.retrieval.chunk_text", count_calls)
+    provider = FakeProvider(GOOD_OUTPUT)
+
+    result = analyze(
+        make_client(provider),
+        resume_text="Asha Example\n\nPython work, see asha@example.com",
+        job_description="Python",
+    )
+
+    assert len(calls) == 1
+    (shown,) = result["evidence"]
+    (sent,) = json.loads(provider.requests[0].data)["resume_passages"]
+    assert shown["text"] == sent["text"]
+    assert shown["text"].endswith("Python work, see [removed]")
 
 
 def test_passages_job_and_scores_of_a_pdf_are_sent():
@@ -241,32 +301,19 @@ def test_missing_configuration_falls_back():
     assert result["fallback_reason"] == "unavailable"
 
 
-@pytest.mark.parametrize(
-    ("client", "headers"),
-    [
-        (("203.0.113.5", 1), {}),
-        (LOCAL, {"X-Forwarded-For": "127.0.0.1"}),
-        (("testclient", 1), {}),
-    ],
-    ids=["remote", "proxied", "unknown"],
-)
-def test_ai_analysis_is_available_for_deployment_visitors(client, headers):
+@pytest.mark.parametrize("address", ["127.0.0.1", "203.0.113.5"])
+def test_ai_analysis_is_available_to_every_visitor(address):
     provider = FakeProvider(GOOD_OUTPUT)
-    app_client = make_client(provider, client=client)
+    app = create_app(Settings(_env_file=None), llm_provider=provider)
+    client = TestClient(app, client=(address, 1), headers={"X-Forwarded-For": address})
 
-    response = app_client.post(
-        "/api/analyze/enhanced",
-        data=SAMPLE | {"ai_consent": "true"},
-        headers=headers,
-    )
+    result = analyze(client)
 
-    assert response.status_code == 200
-    result = response.json()
     assert result["fallback_reason"] is None
     assert result["analysis_source"] == "nlp_and_llm"
     assert result["ai_analysis"] is not None
     assert len(provider.requests) == 1
-    assert 'id="ai-consent"' in app_client.get("/screen", headers=headers).text
+    assert 'id="ai-consent"' in client.get("/screen").text
 
 
 def test_workspace_names_the_provider_and_leaves_consent_unchecked():

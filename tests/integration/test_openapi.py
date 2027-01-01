@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 
+import pytest
 from fastapi.testclient import TestClient
 
 from rolefit.core.settings import Settings
@@ -13,6 +14,7 @@ from rolefit.schemas.screening import (
 from tests.fake_llm import FakeProvider
 
 SPEC_PATH = Path(__file__).parents[2] / "docs" / "openapi.json"
+REQUEST_SCHEMA = "Body_analyze_with_evidence_api_analyze_evidence_post"
 client = TestClient(app)
 
 
@@ -23,26 +25,26 @@ def test_exported_spec_matches_the_application():
 
 
 def test_documented_request_gives_the_documented_responses():
-    schema = app.openapi()["components"]["schemas"]["Body_analyze_api_analyze_post"]
+    schema = app.openapi()["components"]["schemas"][REQUEST_SCHEMA]
     fields = schema["properties"]
     request = {
         name: fields[name]["examples"][0] for name in ("resume_text", "job_description")
     }
 
-    plain = client.post("/api/analyze", data=request).json()
-    extended = client.post("/api/analyze/evidence", data=request).json()
+    response = client.post("/api/analyze/evidence", data=request).json()
 
     for name in ("skill_coverage", "text_similarity"):
-        plain[name] = round(plain[name], 3)
-    (passage,) = extended["evidence"]
+        response[name] = round(response[name], 3)
+    (passage,) = response.pop("evidence")
     passage["relevance"] = round(passage["relevance"], 3)
-    assert plain == SCREENING_EXAMPLE
+    assert response == SCREENING_EXAMPLE
     assert passage == EVIDENCE_EXAMPLE
 
 
-def test_newer_endpoints_name_malformed_fields_without_echoing_their_value():
+@pytest.mark.parametrize("path", ["/api/analyze/evidence", "/api/analyze/enhanced"])
+def test_malformed_fields_are_named_without_echoing_their_value(path):
     response = client.post(
-        "/api/analyze/evidence",
+        path,
         data={"resume_file": "asha@example.com", "job_description": "Python"},
     )
 
@@ -51,7 +53,7 @@ def test_newer_endpoints_name_malformed_fields_without_echoing_their_value():
 
 
 def test_documented_ai_feedback_would_pass_the_checks():
-    schema = app.openapi()["components"]["schemas"]["Body_analyze_api_analyze_post"]
+    schema = app.openapi()["components"]["schemas"][REQUEST_SCHEMA]
     fields = {
         name: schema["properties"][name]["examples"][0]
         for name in ("resume_text", "job_description")
@@ -60,10 +62,7 @@ def test_documented_ai_feedback_would_pass_the_checks():
     strengths = [item | {"passage_id": 0} for item in examples["strengths"]]
     written = {name: examples[name] for name in ("overview", "gaps")}
     output = json.dumps(written | {"strengths": strengths})
-    ai_client = TestClient(
-        create_app(Settings(_env_file=None), FakeProvider(output)),
-        client=("127.0.0.1", 1),
-    )
+    ai_client = TestClient(create_app(Settings(_env_file=None), FakeProvider(output)))
 
     response = ai_client.post(
         "/api/analyze/enhanced", data=fields | {"ai_consent": "true"}

@@ -10,7 +10,7 @@ pymupdf.TOOLS.mupdf_display_errors(False)
 
 
 class PdfError(InvalidInputError):
-    """The PDF cannot be used."""
+    pass
 
 
 def is_pdf(data: bytes) -> bool:
@@ -28,7 +28,7 @@ def extract_pdf_text(data: bytes) -> str:
                 raise PdfError(
                     "The PDF is password-protected. Upload an unlocked copy."
                 )
-            text = "\n".join(page.get_text() for page in document).strip()
+            text = "\n".join(_read_page(page) for page in document).strip()
     except (pymupdf.FileDataError, RuntimeError) as error:
         raise PdfError("The PDF is damaged and could not be read.") from error
 
@@ -38,3 +38,9 @@ def extract_pdf_text(data: bytes) -> str:
             "supported, so paste the text instead."
         )
     return text
+
+
+def _read_page(page: pymupdf.Page) -> str:
+    """Separate the blocks of a page with blank lines, which plain extraction loses."""
+    blocks = (block[4].strip() for block in page.get_text("blocks"))
+    return "\n\n".join(block for block in blocks if block)

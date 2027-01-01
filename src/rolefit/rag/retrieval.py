@@ -6,6 +6,7 @@ from sklearn.metrics.pairwise import cosine_similarity
 from rolefit.rag.chunking import chunk_text
 from rolefit.services.skills import extract_skills
 
+EVIDENCE_COUNT = 3
 MIN_RELEVANCE = 0.05
 SKILL_TERM_REPEATS = 2
 WORD_PREFIX_LENGTH = 5
@@ -16,18 +17,19 @@ _split_words = TfidfVectorizer(stop_words="english").build_analyzer()
 @dataclass(frozen=True)
 class Evidence:
     text: str
+    section: str | None
     relevance: float
     matched_skills: list[str]
 
 
 def find_evidence(
-    resume_text: str, job_description: str, top_k: int = 3
+    resume_text: str, job_description: str, top_k: int = EVIDENCE_COUNT
 ) -> list[Evidence]:
     """Return the resume passages most similar to the job description."""
     chunks = chunk_text(resume_text)
     vectorizer = TfidfVectorizer(analyzer=_split_terms, sublinear_tf=True)
     try:
-        chunk_vectors = vectorizer.fit_transform(chunks)
+        chunk_vectors = vectorizer.fit_transform(chunk.text for chunk in chunks)
     except ValueError:
         return []
     scores = cosine_similarity(vectorizer.transform([job_description]), chunk_vectors)
@@ -36,9 +38,12 @@ def find_evidence(
     job_skills = extract_skills(job_description)
     return [
         Evidence(
-            text=chunk,
+            text=chunk.text,
+            section=chunk.section,
             relevance=min(float(score), 1.0),
-            matched_skills=sorted(extract_skills(chunk) & job_skills, key=str.lower),
+            matched_skills=sorted(
+                extract_skills(chunk.text) & job_skills, key=str.lower
+            ),
         )
         for score, chunk in ranked[:top_k]
         if score >= MIN_RELEVANCE

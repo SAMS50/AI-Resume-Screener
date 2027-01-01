@@ -4,12 +4,18 @@ Settings were chosen on the first file only. The second was written afterwards.
 """
 
 import json
+import unicodedata
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
 
+from rolefit.rag.chunking import chunk_text
 from rolefit.rag.retrieval import find_evidence
+from rolefit.services.ai_analysis import find_private_evidence
+from rolefit.services.parser import extract_pdf_text
 from rolefit.services.skills import extract_skills
+from tests.pdf_files import make_resume_pdf
 
 DATA_DIR = Path(__file__).parents[1] / "data"
 
@@ -67,3 +73,75 @@ def test_different_wording_is_a_known_gap():
     }
 
     assert not found & set(relevant_passages(case))
+
+
+def layout(case: dict) -> dict[str, list[str]]:
+    return {
+        "Professional Summary": ["Reliable colleague who enjoys careful, steady work."],
+        "Work History": case["passages"][1:],
+        "Education": ["Bachelor degree, Example University, 2017 - 2021."],
+        "Interests": ["Cycling, cooking, photography and local history walks."],
+    }
+
+
+def as_text(case: dict) -> str:
+    lines = [case["passages"][0]]
+    for heading, items in layout(case).items():
+        lines += [heading, *items]
+    return "\n".join(lines)
+
+
+def as_pdf(case: dict) -> str:
+    return extract_pdf_text(make_resume_pdf(case["passages"][0], layout(case)))
+
+
+def tidy(text: str) -> str:
+    """Ignore line breaks and joined letters such as "\ufb01", which PDFs can contain."""
+    return " ".join(unicodedata.normalize("NFKC", text).split())
+
+
+def measure_layout(cases: list[dict], render: Callable) -> dict[str, float]:
+    """Return averages for complete resumes.
+
+    Purity is the share of retrieved words that belong to relevant passages. Sent is
+    the share of the resume that the AI provider would receive.
+    """
+    totals = dict.fromkeys(("recall", "purity", "sections", "sent"), 0.0)
+    for case in cases:
+        resume = render(case)
+        found = [tidy(item.text) for item in find_evidence(resume, case["job"])]
+        relevant = [tidy(text) for text in relevant_passages(case)]
+        hits = [text for text in relevant if any(text in item for item in found)]
+        totals["recall"] += len(hits) / len(relevant)
+        words = sum(len(item.split()) for item in found)
+        totals["purity"] += (
+            sum(len(hit.split()) for hit in hits) / words if words else 0
+        )
+
+        chunks = [(tidy(chunk.text), chunk.section) for chunk in chunk_text(resume)]
+        labels = [
+            section == heading.capitalize()
+            for heading, items in layout(case).items()
+            for item in items
+            for text, section in chunks
+            if tidy(item)[:40] in text
+        ]
+        totals["sections"] += sum(labels) / len(labels)
+        sent = find_private_evidence(resume, case["job"])
+        totals["sent"] += sum(len(item.text) for item in sent) / len(resume)
+    return {name: total / len(cases) for name, total in totals.items()}
+
+
+@pytest.mark.parametrize("render", [as_text, as_pdf])
+@pytest.mark.parametrize(
+    ("cases", "min_recall", "min_purity"),
+    [(TUNING, 0.8, 0.6), (HELD_OUT, 0.9, 0.8)],
+    ids=["tuning", "held-out"],
+)
+def test_complete_resumes_keep_their_structure(cases, min_recall, min_purity, render):
+    result = measure_layout(cases, render)
+
+    assert result["recall"] >= min_recall
+    assert result["purity"] >= min_purity
+    assert result["sections"] == 1
+    assert result["sent"] <= 0.5

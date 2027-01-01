@@ -6,7 +6,11 @@ from typing import Literal
 from pydantic import ValidationError
 
 from rolefit.core.logging import LOGGER_NAME
-from rolefit.llm.privacy import find_name_terms, remove_personal_details
+from rolefit.llm.privacy import (
+    find_name_terms,
+    has_personal_details,
+    remove_personal_details,
+)
 from rolefit.llm.prompt import Passage, build_request, contains_injection
 from rolefit.llm.provider import FailureReason, LLMError, LLMProvider
 from rolefit.llm.retry import RetryPolicy, generate_with_retry
@@ -18,8 +22,7 @@ from rolefit.llm.verification import (
     is_supported,
     is_unmet_requirement,
 )
-from rolefit.rag.chunking import find_section
-from rolefit.rag.retrieval import find_evidence
+from rolefit.rag.retrieval import Evidence, find_evidence
 from rolefit.services.scoring import ScreeningResult
 
 PASSAGE_COUNT = 5
@@ -69,13 +72,20 @@ class AIAnalyzer:
     retry_policy: RetryPolicy = field(default_factory=RetryPolicy)
 
     def analyze(
-        self, resume_text: str, job_description: str, result: ScreeningResult
+        self,
+        evidence: list[Evidence],
+        resume_text: str,
+        job_description: str,
+        result: ScreeningResult,
     ) -> AIAnalysis:
-        """Return verified feedback, or raise AnalysisUnavailableError."""
+        """Return verified feedback, or raise AnalysisUnavailableError.
+
+        The evidence must come from `find_private_evidence`.
+        """
         started = time.perf_counter()
         outcome = "completed"
         try:
-            return self._analyze(resume_text, job_description, result)
+            return self._analyze(evidence, resume_text, job_description, result)
         except AnalysisUnavailableError as error:
             outcome = error.reason
             raise
@@ -85,16 +95,25 @@ class AIAnalyzer:
             logger.info("ai analysis", extra={"fields": fields})
 
     def _analyze(
-        self, resume_text: str, job_description: str, result: ScreeningResult
+        self,
+        evidence: list[Evidence],
+        resume_text: str,
+        job_description: str,
+        result: ScreeningResult,
     ) -> AIAnalysis:
         job = remove_personal_details(job_description)[:MAX_JOB_LENGTH]
         if contains_injection(job):
             raise AnalysisUnavailableError("unsafe_input")
-        passages = _select_passages(resume_text, job_description)
+        passages = _select_passages(evidence)
+        request = build_request(passages, job, result)
+        name_terms = find_name_terms(resume_text, job_description)
+        if has_personal_details(request.data) or any(
+            has_personal_details(passage.text, name_terms) for passage in passages
+        ):
+            raise AnalysisUnavailableError("unavailable")
 
         if not self.usage.reserve():
             raise AnalysisUnavailableError("daily_limit")
-        request = build_request(passages, job, result)
         try:
             output = generate_with_retry(self.provider, request, self.retry_policy)
             draft = FeedbackDraft.model_validate_json(output)
@@ -134,18 +153,24 @@ class AIAnalyzer:
         )
 
 
-def _select_passages(resume_text: str, job_description: str) -> list[Passage]:
-    """Return the passages to send, without contact details or the candidate's name."""
-    evidence = find_evidence(resume_text, job_description, top_k=PASSAGE_COUNT)
+def find_private_evidence(resume_text: str, job_description: str) -> list[Evidence]:
+    """Retrieve passages from the resume without contact details or the name.
+
+    Filtering first keeps a detail from being cut in two and missed.
+    """
+    name_terms = find_name_terms(resume_text, job_description)
+    resume = remove_personal_details(resume_text, name_terms)
+    return find_evidence(resume, job_description, top_k=PASSAGE_COUNT)
+
+
+def _select_passages(evidence: list[Evidence]) -> list[Passage]:
     if not evidence:
         raise AnalysisUnavailableError("no_evidence")
-    safe = [item.text for item in evidence if not contains_injection(item.text)]
-    if not safe:
-        raise AnalysisUnavailableError("unsafe_input")
-    name_terms = find_name_terms(resume_text, job_description)
-    return [
-        Passage(
-            remove_personal_details(text, name_terms), find_section(resume_text, text)
-        )
-        for text in safe
+    passages = [
+        Passage(item.text, item.section)
+        for item in evidence
+        if not contains_injection(item.text)
     ]
+    if not passages:
+        raise AnalysisUnavailableError("unsafe_input")
+    return passages

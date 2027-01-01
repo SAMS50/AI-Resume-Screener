@@ -49,8 +49,23 @@ AI_ANALYSIS_EXAMPLE = {
 }
 
 
-class ScreeningResponse(BaseModel):
-    model_config = ConfigDict(json_schema_extra={"example": SCREENING_EXAMPLE})
+class EvidenceItem(BaseModel):
+    text: str = Field(
+        description="A passage copied from the resume. `/api/analyze/enhanced` replaces "
+        "contact details and the name with `[removed]`"
+    )
+    relevance: float = Field(
+        ge=0, le=1, description="Word similarity to the job description"
+    )
+    matched_skills: list[str] = Field(description="Job skills found in this passage")
+
+
+class EvidenceScreeningResponse(BaseModel):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {**SCREENING_EXAMPLE, "evidence": [EVIDENCE_EXAMPLE]}
+        }
+    )
 
     match_score: float = Field(
         ge=0, le=100, description="Relevance estimate in percent"
@@ -68,23 +83,6 @@ class ScreeningResponse(BaseModel):
     scoring_mode: ScoringMode
     summary: str
     summary_source: Literal["rule_based"]
-
-
-class EvidenceItem(BaseModel):
-    text: str = Field(description="A passage copied from the resume")
-    relevance: float = Field(
-        ge=0, le=1, description="Word similarity to the job description"
-    )
-    matched_skills: list[str] = Field(description="Job skills found in this passage")
-
-
-class EvidenceScreeningResponse(ScreeningResponse):
-    model_config = ConfigDict(
-        json_schema_extra={
-            "example": {**SCREENING_EXAMPLE, "evidence": [EVIDENCE_EXAMPLE]}
-        }
-    )
-
     evidence: list[EvidenceItem] = Field(
         description="Up to three passages, most relevant first"
     )
