@@ -1,25 +1,47 @@
 # RoleFit
 
-RoleFit compares a resume with a job description and returns a match score, the matched and undetected skills, and a short summary. It is a personal learning project, meant to run on your own computer. A [hosted version](https://ai-resume-screener-4rsx.onrender.com) offers the standard analysis and may take about a minute to wake up.
+RoleFit compares a resume with a job description. It calculates a match score, lists matched and undetected skills, and can add feedback from Google Gemini that quotes the resume. It is a personal learning project.
+
+- **Live app:** https://ai-resume-screener-4rsx.onrender.com (may take about a minute to wake up)
+- **Source code:** https://github.com/SAMS50/AI-Resume-Screener
+
+![Screening workspace showing a standard result](docs/workspace.png)
 
 ## Features
 
-- Resume input as pasted text or a PDF of up to 5 MB
-- Skill matching that recognizes common aliases, such as `K8s` for Kubernetes
-- Match score with a visible breakdown
-- Two-to-three sentence summary generated from the results
-- Related resume passages, quoted word for word
-- Google Gemini feedback on projects, experience, strengths and gaps, based on retrieved resume passages with a quote for every strength (local use only)
+- Resume input as pasted text or a text-based PDF of up to 5 MB
+- Skill matching against 121 skills, including aliases such as `K8s` for Kubernetes
+- A repeatable match score with a visible breakdown and a short summary
+- Retrieval of the resume passages most relevant to the job (RAG)
+- Optional live Gemini feedback on projects, experience, skills and gaps
+- A resume quote for every strength that Gemini reports
 - Automatic fallback to the standard result when Gemini is unavailable
-- No account or resume storage, and no API key needed for the standard analysis
 
 ## Tech Stack
 
-- **Backend:** Python, FastAPI, Scikit-learn, PyMuPDF
-- **AI:** Google Gemini API
+- **Backend:** Python 3.12, FastAPI, Pydantic
+- **Text analysis:** scikit-learn, PyMuPDF
+- **AI:** Google Gemini API (`gemini-3.5-flash-lite` by default)
 - **Frontend:** Jinja2, HTML, CSS, JavaScript
+- **Testing:** pytest, GitHub Actions
 
-## Getting Started
+## How It Works
+
+1. **Extract:** read the pasted text or the text of the PDF.
+2. **Score:** find known skills in both texts and measure their similarity with TF-IDF and cosine similarity.
+
+   ```text
+   match_score = 100 * (0.75 * skill_coverage + 0.25 * text_similarity)
+   ```
+
+   If the job description has no known skills, only text similarity counts.
+3. **Retrieve:** split the resume into passages and rank them by similarity to the job description.
+4. **Analyze (optional):** send up to five passages, the job description and the screening results to Gemini, which returns structured JSON.
+5. **Verify:** drop strengths whose quote or facts are not in the cited passage, and gaps that are not in the job description or match a skill in the resume.
+
+Gemini never changes the score. If it fails or its answer does not pass the checks, the standard result is shown with a note.
+
+## Local Setup
 
 Requires Python 3.12. In Windows PowerShell:
 
@@ -28,58 +50,39 @@ git clone https://github.com/SAMS50/AI-Resume-Screener.git
 cd AI-Resume-Screener
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m uvicorn rolefit.main:app --app-dir src --reload
+Copy-Item .env.example .env
+.\.venv\Scripts\python.exe -m uvicorn rolefit.main:app --app-dir src
 ```
 
-On macOS or Linux, use `.venv/bin/python` instead of `.\.venv\Scripts\python.exe`.
+Open http://127.0.0.1:8000. On macOS or Linux, use `.venv/bin/python` and `cp`.
 
-Open http://127.0.0.1:8000 for the app or http://127.0.0.1:8000/docs for the API documentation.
+### Environment variables
 
-### AI feedback with Gemini
-
-The standard analysis needs no configuration. To add Gemini feedback:
-
-1. Create a key in [Google AI Studio](https://aistudio.google.com/apikey). A free-tier key is enough.
-2. Copy the example settings. Git ignores `.env`, so the key stays on your computer.
-
-   ```powershell
-   Copy-Item .env.example .env
-   ```
-
-3. Edit these two lines in `.env`:
-
-   ```text
-   AI_ANALYSIS_ENABLED=true
-   GEMINI_API_KEY=your-key
-   ```
-
-4. Stop the app with Ctrl+C and start it again from the project folder. `--reload` does not pick up changes to `.env`.
-5. Open http://127.0.0.1:8000/screen, click **Use sample**, tick **Add AI feedback** and click **Analyze resume**. The result is marked **NLP + AI**.
-
-| Setting | Default | Meaning |
-|---|---|---|
-| `AI_ANALYSIS_ENABLED` | `false` | Turns AI feedback on |
-| `GEMINI_API_KEY` | empty | Your key |
-| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Model to use |
-| `AI_DAILY_LIMIT` | `20` | Analyses per day, counted again after a restart |
-
-If the checkbox is missing, AI feedback is off, the key is empty, or you opened the app from another computer. If the result is marked **NLP**, a note explains why Gemini was not used.
-
-**Use fictional resumes only.** On the free tier Google may store, review and learn from what you send, and its terms forbid personal information.
-
-## How It Works
-
-1. **Keyword matching** finds skills from a [fixed vocabulary](src/rolefit/services/skills.py) in both texts. Skill coverage is the share of the job's skills that also appear in the resume.
-2. **TF-IDF** turns each text into weighted word counts, and **cosine similarity** measures how closely the two align.
-3. The score combines both:
+The standard analysis needs no configuration. For Gemini feedback, create a key in [Google AI Studio](https://aistudio.google.com/apikey), set these values in `.env` and restart the app:
 
 ```text
-match_score = 100 * (0.75 * skill_coverage + 0.25 * text_similarity)
+AI_ANALYSIS_ENABLED=true
+GEMINI_API_KEY=your-gemini-api-key
 ```
 
-If the job description contains no recognized skills, the score uses text similarity alone and the result says so.
+| Optional setting | Default | Purpose |
+|---|---|---|
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Gemini model |
+| `AI_DAILY_LIMIT` | `20` | AI analyses per day, shared by all users |
+| `RATE_LIMIT_PER_MINUTE` | `30` | API requests per client address |
 
-With AI feedback, RoleFit retrieves the five resume passages closest to the job description and sends them to Gemini with the job description and the results above. Each strength Gemini returns must quote a passage word for word, or it is dropped. Gemini cannot change the score. See [architecture](docs/architecture.md#ai-feedback).
+Git ignores `.env`. Never commit the key.
+
+## API
+
+| Endpoint | Purpose |
+|---|---|
+| `POST /api/analyze` | Score, skills and summary |
+| `POST /api/analyze/evidence` | The same, with related resume passages |
+| `POST /api/analyze/enhanced` | The same, with Gemini feedback; requires `ai_consent=true` |
+| `GET /health` | Service status |
+
+Swagger UI is at `/docs`, both [online](https://ai-resume-screener-4rsx.onrender.com/docs) and [locally](http://127.0.0.1:8000/docs).
 
 ## Testing
 
@@ -88,27 +91,26 @@ With AI feedback, RoleFit retrieves the five resume passages closest to the job 
 .\.venv\Scripts\python.exe -m pytest
 ```
 
-See [testing](docs/testing.md) for the separate suites and coverage.
+The suite has 322 tests: 303 unit and integration tests and 19 end-to-end tests. They use a scripted AI provider. One more test calls the real Gemini API and is skipped by default; see [testing](docs/testing.md).
 
-## Documentation
+## Data Handling
 
-- [API reference](docs/api.md) and [OpenAPI specification](docs/openapi.json)
-- [Architecture](docs/architecture.md)
-- [Deployment](docs/deployment.md) and [configuration](.env.example)
+- Resumes, job descriptions and results are not stored by RoleFit, and their content is not logged.
+- Nothing is sent to Gemini unless the user ticks **Add AI feedback**. This applies to the live app too.
+- With AI feedback, Google receives up to five resume passages, up to 6,000 characters of the job description, the skill lists and the scores.
+- Email addresses, phone numbers and links are removed first, and so is a name on the first line of the resume. Other names, employers and schools can remain.
+- On Gemini's free tier, Google may use this content to improve its products and have people review it. Its [terms](https://ai.google.dev/gemini-api/terms) forbid submitting sensitive, confidential or personal information.
+
+**Use fictional resumes for AI feedback.** The app asks for confirmation but cannot check whether a text is fictional.
 
 ## Limitations
 
-- The score is a relevance estimate, not a hiring decision. Its weights have not been validated against hiring outcomes.
+- The score is a relevance estimate, not a hiring decision, and has not been validated against hiring outcomes.
 - Skills outside the vocabulary are not detected, and all skills count equally.
-- Matching ignores context: "no Java required" counts as Java, a skill the candidate says they lack counts as matched, and "Spring 2024" counts as the Spring framework.
-- Text similarity compares words, not meaning.
-- Gemini sees only the retrieved passages, so it can miss facts elsewhere in the resume.
-- Strengths are checked against their quotes by comparing words, so a wrong claim can still pass. The overview and advice are opinions and get lighter checks.
+- Matching ignores context, so "no experience with Docker" still counts as Docker ([#17](https://github.com/SAMS50/AI-Resume-Screener/issues/17)).
+- Scoring and retrieval compare words, not meaning.
+- Gemini sees only the retrieved passages and can miss other parts of the resume.
+- Verification also compares words, so a wrong claim can pass. The overview and advice get lighter checks.
+- The prompt injection filter catches common wording only ([#18](https://github.com/SAMS50/AI-Resume-Screener/issues/18)).
 - Scanned or image-only PDFs are not supported.
-- Rate limits are kept in memory, so they reset on restart and are not shared between instances.
-
-## Screenshots
-
-![RoleFit homepage](docs/home.png)
-
-![Screening workspace with the built-in sample](docs/workspace.png)
+- Usage limits are kept in memory and reset on restart.
