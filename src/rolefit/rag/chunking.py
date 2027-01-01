@@ -8,6 +8,12 @@ MAX_HEADING_LENGTH = 40
 BULLET = r"[•●▪◦‣*–-]\s"
 # PDF text rarely keeps blank lines, so bullets also start a new passage.
 PASSAGE_BREAK = re.compile(rf"\n\s*\n\s*|\n\s*(?={BULLET})")
+SECTION_HEADING = re.compile(
+    r"^[ \t]*((?:work |professional )?experience|employment|internships?|(?:personal )?"
+    r"projects?|(?:technical )?skills|education|certificat(?:es|ions)|summary)[ \t]*:?"
+    r"[ \t]*$",
+    re.IGNORECASE | re.MULTILINE,
+)
 # Preferred places to cut a long passage, best first.
 CUT_POINTS = [re.compile(r"[.!?]\s+"), re.compile(r"\n"), re.compile(r"\s+")]
 
@@ -19,6 +25,15 @@ def chunk_text(text: str) -> list[str]:
         for chunk in _split_long(passage):
             chunks.setdefault(_fingerprint(chunk), chunk)
     return list(chunks.values())
+
+
+def find_section(text: str, chunk: str) -> str | None:
+    """Return the heading above a passage, because chunks can lose theirs."""
+    text = text.replace("\r\n", "\n")
+    # A chunk can start with its own heading.
+    end = text.find(chunk) + len(chunk.split("\n", 1)[0])
+    headings = SECTION_HEADING.findall(text[:end])
+    return headings[-1].capitalize() if headings else None
 
 
 def _split_passages(text: str) -> Iterator[str]:

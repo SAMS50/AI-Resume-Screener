@@ -26,9 +26,10 @@ router = APIRouter(
 AIConsent = Annotated[
     bool,
     Form(
-        description="Must be true to send the skill names and rounded scores to the AI "
-        "provider, and to confirm being 18 or older and outside the EEA, Switzerland "
-        "and the UK, as Google requires for its free tier"
+        description="Must be true to send up to five resume passages, the job "
+        "description and the screening results to the AI provider. Confirms that they "
+        "hold no personal or confidential information, and that you are 18 or older "
+        "and outside the EEA, Switzerland and the UK, as Google's free tier requires"
     ),
 ]
 
@@ -68,9 +69,11 @@ def analyze_with_ai(
 ) -> EnhancedScreeningResponse:
     """Works like `/api/analyze/evidence` and adds feedback written by a model.
 
-    The model receives the skill names and rounded scores, never the submitted texts.
-    The score, skills and summary do not depend on it. If the AI feedback fails, the
-    response is still successful and `fallback_reason` says why.
+    Only for requests from the computer that runs the app. The model receives the
+    retrieved resume passages, the job description and the screening results. Each
+    strength it returns must quote a passage. The score, skills and summary do not
+    depend on it. If the AI feedback fails, the response is still successful and
+    `fallback_reason` says why.
     """
     if not ai_consent:
         raise InvalidInputError(
@@ -80,7 +83,9 @@ def analyze_with_ai(
     analysis = reason = None
     if ai_analyzer:
         try:
-            analysis = ai_analyzer.analyze(result)
+            analysis = ai_analyzer.analyze(
+                submission.resume, submission.job_description, result
+            )
         except AnalysisUnavailableError as error:
             reason = error.reason
     else:

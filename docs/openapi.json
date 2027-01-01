@@ -3,7 +3,7 @@
   "info": {
     "title": "RoleFit",
     "description": "Estimates how relevant a resume is to a job description.",
-    "version": "1.3.0"
+    "version": "1.4.0"
   },
   "paths": {
     "/health": {
@@ -222,7 +222,7 @@
           "Screening"
         ],
         "summary": "Screen a resume and add AI feedback",
-        "description": "Works like `/api/analyze/evidence` and adds feedback written by a model.\n\nThe model receives the skill names and rounded scores, never the submitted texts.\nThe score, skills and summary do not depend on it. If the AI feedback fails, the\nresponse is still successful and `fallback_reason` says why.",
+        "description": "Works like `/api/analyze/evidence` and adds feedback written by a model.\n\nOnly for requests from the computer that runs the app. The model receives the\nretrieved resume passages, the job description and the screening results. Each\nstrength it returns must quote a passage. The score, skills and summary do not\ndepend on it. If the AI feedback fails, the response is still successful and\n`fallback_reason` says why.",
         "operationId": "analyze_with_ai_api_analyze_enhanced_post",
         "requestBody": {
           "content": {
@@ -331,19 +331,17 @@
           },
           "strengths": {
             "items": {
-              "$ref": "#/components/schemas/AIComment"
+              "$ref": "#/components/schemas/AIStrength"
             },
             "type": "array",
-            "title": "Strengths",
-            "description": "About matched skills"
+            "title": "Strengths"
           },
-          "suggestions": {
+          "gaps": {
             "items": {
-              "$ref": "#/components/schemas/AIComment"
+              "$ref": "#/components/schemas/AIGap"
             },
             "type": "array",
-            "title": "Suggestions",
-            "description": "About missing skills"
+            "title": "Gaps"
           }
         },
         "type": "object",
@@ -352,30 +350,71 @@
           "model",
           "overview",
           "strengths",
-          "suggestions"
+          "gaps"
         ],
         "title": "AIAnalysisResult"
       },
-      "AIComment": {
+      "AIGap": {
         "properties": {
-          "skills": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Skills"
-          },
-          "comment": {
+          "requirement": {
             "type": "string",
-            "title": "Comment"
+            "title": "Requirement",
+            "description": "A phrase from the job description that the resume does not show"
+          },
+          "suggestion": {
+            "type": "string",
+            "title": "Suggestion"
           }
         },
         "type": "object",
         "required": [
-          "skills",
-          "comment"
+          "requirement",
+          "suggestion"
         ],
-        "title": "AIComment"
+        "title": "AIGap"
+      },
+      "AIStrength": {
+        "properties": {
+          "topic": {
+            "type": "string",
+            "enum": [
+              "skills",
+              "project",
+              "experience"
+            ],
+            "title": "Topic"
+          },
+          "claim": {
+            "type": "string",
+            "title": "Claim",
+            "description": "Written by the model and checked against the quote"
+          },
+          "quote": {
+            "type": "string",
+            "title": "Quote",
+            "description": "Words found in the resume"
+          },
+          "relevance": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relevance",
+            "description": "The model's view on why this matters, if it passed the checks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "topic",
+          "claim",
+          "quote",
+          "relevance"
+        ],
+        "title": "AIStrength"
       },
       "Body_analyze_api_analyze_post": {
         "properties": {
@@ -420,7 +459,7 @@
           "ai_consent": {
             "type": "boolean",
             "title": "Ai Consent",
-            "description": "Must be true to send the skill names and rounded scores to the AI provider, and to confirm being 18 or older and outside the EEA, Switzerland and the UK, as Google requires for its free tier",
+            "description": "Must be true to send up to five resume passages, the job description and the screening results to the AI provider. Confirms that they hold no personal or confidential information, and that you are 18 or older and outside the EEA, Switzerland and the UK, as Google's free tier requires",
             "default": false
           },
           "job_description": {
@@ -592,7 +631,8 @@
                 "enum": [
                   "unavailable",
                   "daily_limit",
-                  "no_skills",
+                  "no_evidence",
+                  "unsafe_input",
                   "unsupported"
                 ]
               },
@@ -631,24 +671,21 @@
         "title": "EnhancedScreeningResponse",
         "example": {
           "ai_analysis": {
+            "gaps": [
+              {
+                "requirement": "Docker",
+                "suggestion": "Package one of your Python services with Docker."
+              }
+            ],
             "model": "gemini-3.5-flash-lite",
-            "overview": "Your resume covers the main backend skills for this role. It does not mention Docker, which the job asks for.",
+            "overview": "Your backend work with Python and PostgreSQL matches the core of this job. Docker is the main gap.",
             "provider": "Google Gemini",
             "strengths": [
               {
-                "comment": "Python and Postgres together cover the core of backend work.",
-                "skills": [
-                  "Python",
-                  "Postgres"
-                ]
-              }
-            ],
-            "suggestions": [
-              {
-                "comment": "Package a small Python service with Docker and describe it.",
-                "skills": [
-                  "Docker"
-                ]
+                "claim": "Your resume describes a backend developer using Python.",
+                "quote": "Backend developer using Python",
+                "relevance": "The job asks for a backend developer with Python.",
+                "topic": "experience"
               }
             ]
           },

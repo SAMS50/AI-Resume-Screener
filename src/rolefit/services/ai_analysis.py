@@ -1,5 +1,4 @@
 import logging
-import re
 import time
 from dataclasses import dataclass, field
 from typing import Literal
@@ -7,31 +6,46 @@ from typing import Literal
 from pydantic import ValidationError
 
 from rolefit.core.logging import LOGGER_NAME
-from rolefit.llm.prompt import build_request
+from rolefit.llm.privacy import find_name_terms, remove_personal_details
+from rolefit.llm.prompt import Passage, build_request, contains_injection
 from rolefit.llm.provider import FailureReason, LLMError, LLMProvider
 from rolefit.llm.retry import RetryPolicy, generate_with_retry
-from rolefit.llm.schemas import CommentDraft, FeedbackDraft
+from rolefit.llm.schemas import FeedbackDraft, Topic
 from rolefit.llm.usage import DailyUsage
+from rolefit.llm.verification import (
+    has_verdict,
+    is_plausible_comment,
+    is_supported,
+    is_unmet_requirement,
+)
+from rolefit.rag.chunking import find_section
+from rolefit.rag.retrieval import find_evidence
 from rolefit.services.scoring import ScreeningResult
-from rolefit.services.skills import SKILL_REGEX, extract_skills
+
+PASSAGE_COUNT = 5
+MAX_JOB_LENGTH = 6_000
 
 FallbackReason = (
-    Literal["unavailable", "daily_limit", "no_skills", "unsupported"] | FailureReason
-)
-
-# The model only sees skill names, so it cannot know any of this.
-UNFOUNDED = re.compile(
-    r"\b(?:hir(?:e|ing)|reject\w*|shortlist\w*|years?|experts?|seniority)\b",
-    re.IGNORECASE,
+    Literal["unavailable", "daily_limit", "no_evidence", "unsafe_input", "unsupported"]
+    | FailureReason
 )
 
 logger = logging.getLogger(LOGGER_NAME)
 
 
 @dataclass(frozen=True)
-class SkillComment:
-    skills: list[str]
-    comment: str
+class Strength:
+    topic: Topic
+    claim: str
+    quote: str
+    # None when the model's explanation failed the checks.
+    relevance: str | None
+
+
+@dataclass(frozen=True)
+class Gap:
+    requirement: str
+    suggestion: str
 
 
 @dataclass(frozen=True)
@@ -39,8 +53,8 @@ class AIAnalysis:
     provider: str
     model: str
     overview: str
-    strengths: list[SkillComment]
-    suggestions: list[SkillComment]
+    strengths: list[Strength]
+    gaps: list[Gap]
 
 
 class AnalysisUnavailableError(Exception):
@@ -55,15 +69,14 @@ class AIAnalyzer:
     usage: DailyUsage
     retry_policy: RetryPolicy = field(default_factory=RetryPolicy)
 
-    def analyze(self, result: ScreeningResult) -> AIAnalysis:
-        """Return checked feedback, or raise AnalysisUnavailableError.
-
-        Takes only the result, so the submitted texts cannot reach the provider.
-        """
+    def analyze(
+        self, resume_text: str, job_description: str, result: ScreeningResult
+    ) -> AIAnalysis:
+        """Return verified feedback, or raise AnalysisUnavailableError."""
         started = time.perf_counter()
         outcome = "completed"
         try:
-            return self._analyze(result)
+            return self._analyze(resume_text, job_description, result)
         except AnalysisUnavailableError as error:
             outcome = error.reason
             raise
@@ -72,51 +85,69 @@ class AIAnalyzer:
             fields = {"outcome": outcome, "duration_ms": duration}
             logger.info("ai analysis", extra={"fields": fields})
 
-    def _analyze(self, result: ScreeningResult) -> AIAnalysis:
-        if not result.matched_skills and not result.missing_skills:
-            raise AnalysisUnavailableError("no_skills")
+    def _analyze(
+        self, resume_text: str, job_description: str, result: ScreeningResult
+    ) -> AIAnalysis:
+        job = remove_personal_details(job_description)[:MAX_JOB_LENGTH]
+        if contains_injection(job):
+            raise AnalysisUnavailableError("unsafe_input")
+        passages = _select_passages(resume_text, job_description)
+
         if not self.usage.reserve():
             raise AnalysisUnavailableError("daily_limit")
+        request = build_request(passages, job, result)
         try:
-            output = generate_with_retry(
-                self.provider, build_request(result), self.retry_policy
-            )
+            output = generate_with_retry(self.provider, request, self.retry_policy)
             draft = FeedbackDraft.model_validate_json(output)
         except LLMError as error:
             raise AnalysisUnavailableError(error.reason) from None
         except ValidationError:
             raise AnalysisUnavailableError("invalid_response") from None
 
-        known = {*result.matched_skills, *result.missing_skills}
-        strengths = _keep_supported(draft.strengths, result.matched_skills, known)
-        suggestions = _keep_supported(draft.suggestions, result.missing_skills, known)
-        if not _is_supported(draft.overview, known) or not (strengths or suggestions):
+        sources = "\n\n".join([*(passage.text for passage in passages), job])
+        strengths = [
+            Strength(
+                item.topic,
+                item.claim,
+                item.quote,
+                item.relevance
+                if item.relevance and is_plausible_comment(item.relevance, sources)
+                else None,
+            )
+            for item in draft.strengths
+            if 0 <= item.passage_id < len(passages)
+            and is_supported(item, passages[item.passage_id].text)
+        ]
+        gaps = [
+            Gap(item.requirement, item.suggestion)
+            for item in draft.gaps
+            if is_unmet_requirement(item.requirement, job, resume_text)
+            # Advice may name new tools, unlike statements about the applicant.
+            and not has_verdict(item.suggestion)
+        ]
+        if not is_plausible_comment(draft.overview, sources) or not (strengths or gaps):
             raise AnalysisUnavailableError("unsupported")
         return AIAnalysis(
             provider=self.provider.name,
             model=self.provider.model,
             overview=draft.overview,
             strengths=strengths,
-            suggestions=suggestions,
+            gaps=gaps,
         )
 
 
-def _keep_supported(
-    comments: list[CommentDraft], allowed: list[str], known: set[str]
-) -> list[SkillComment]:
+def _select_passages(resume_text: str, job_description: str) -> list[Passage]:
+    """Return the passages to send, without contact details or the candidate's name."""
+    evidence = find_evidence(resume_text, job_description, top_k=PASSAGE_COUNT)
+    if not evidence:
+        raise AnalysisUnavailableError("no_evidence")
+    safe = [item.text for item in evidence if not contains_injection(item.text)]
+    if not safe:
+        raise AnalysisUnavailableError("unsafe_input")
+    name_terms = find_name_terms(resume_text, job_description)
     return [
-        SkillComment(item.skills, item.comment)
-        for item in comments
-        if set(item.skills) <= set(allowed) and _is_supported(item.comment, known)
+        Passage(
+            remove_personal_details(text, name_terms), find_section(resume_text, text)
+        )
+        for text in safe
     ]
-
-
-def _is_supported(text: str, known: set[str]) -> bool:
-    # In lower case, terms such as "data analysis" are ordinary words.
-    named = {
-        skill
-        for match in SKILL_REGEX.finditer(text)
-        if not match[0].islower()
-        for skill in extract_skills(match[0])
-    }
-    return named <= known and not UNFOUNDED.search(text)

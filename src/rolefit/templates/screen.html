@@ -39,7 +39,7 @@
       {% if ai_provider %}
       <label class="ai-option">
         <input type="checkbox" id="ai-consent">
-        <span><strong>Add AI feedback.</strong> {{ ai_provider }} receives only the skill names we find and rounded scores, never your resume or the job description. I agree, and I am 18 or older and not in the EEA, Switzerland or the UK.</span>
+        <span><strong>Add AI feedback.</strong> Sends up to five resume passages, the job description and the scores to {{ ai_provider }}, which may store, review and learn from them. I confirm that the text is fictional or holds no personal or confidential information, and that I am 18 or older and not in the EEA, Switzerland or the UK.</span>
       </label>
       {% endif %}
 
@@ -93,14 +93,14 @@
           <h3 id="ai-heading">AI feedback</h3>
           <p id="ai-overview"></p>
           <div>
-            <h4>What works for you</h4>
+            <h4>Strengths</h4>
             <ul id="ai-strengths"></ul>
           </div>
           <div>
-            <h4>What to work on</h4>
-            <ul id="ai-suggestions"></ul>
+            <h4>Gaps</h4>
+            <ul id="ai-gaps"></ul>
           </div>
-          <p class="hint">Written by <span id="ai-provider"></span> from the skills and scores on this page, without seeing your resume. It can be wrong, and it does not affect the score.</p>
+          <p class="hint">Written by <span id="ai-provider"></span> from the retrieved passages. Facts under Strengths are checked against the quotes, but the advice is an opinion. It does not affect the score.</p>
         </section>
 
         <h3>Score breakdown</h3>
