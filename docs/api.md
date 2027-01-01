@@ -51,7 +51,9 @@ Takes the same request and returns the same fields and errors as `/api/analyze`,
 
 ## POST /api/analyze/enhanced
 
-Takes the same request plus `ai_consent`, which must be `true`. It allows sending the skill names and rounded scores to the AI provider, and confirms that the user is 18 or older and not in the EEA, Switzerland or the UK. Without it the request is rejected with 422 and nothing is sent.
+Takes the same request plus `ai_consent`, which must be `true`. It allows sending up to five resume passages, the job description and the screening results to the AI provider. It also confirms that they hold no personal or confidential information, and that the user is 18 or older and not in the EEA, Switzerland or the UK. Without it the request is rejected with 422 and nothing is sent.
+
+The AI part answers only requests from the computer that runs the app. Others get the NLP result with `fallback_reason` set to `unavailable`.
 
 The response has the fields of `/api/analyze/evidence` and three more:
 
@@ -60,30 +62,35 @@ The response has the fields of `/api/analyze/evidence` and three more:
 "ai_analysis": {
   "provider": "Google Gemini",
   "model": "gemini-3.5-flash-lite",
-  "overview": "Your resume covers the main backend skills for this role. It does not mention Docker, which the job asks for.",
+  "overview": "Your backend work with Python and PostgreSQL matches the core of this job. Docker is the main gap.",
   "strengths": [
     {
-      "skills": ["Python", "Postgres"],
-      "comment": "Python and Postgres together cover the core of backend work."
+      "topic": "experience",
+      "claim": "Your resume describes a backend developer using Python.",
+      "quote": "Backend developer using Python",
+      "relevance": "The job asks for a backend developer with Python."
     }
   ],
-  "suggestions": [
+  "gaps": [
     {
-      "skills": ["Docker"],
-      "comment": "Package a small Python service with Docker and describe it."
+      "requirement": "Docker",
+      "suggestion": "Package one of your Python services with Docker."
     }
   ]
 },
 "fallback_reason": null
 ```
 
+`topic` is `skills`, `project` or `experience`. `relevance` is `null` if it failed the checks.
+
 The score, skills and `summary` are always computed without the model. If the AI feedback is missing, the status is still 200, `analysis_source` is `nlp`, `ai_analysis` is `null`, and `fallback_reason` is one of:
 
 | Reason | Meaning |
 |---|---|
-| `unavailable` | AI feedback is off or not configured |
+| `unavailable` | AI feedback is off, not configured, or requested from another computer |
 | `daily_limit` | Today's limit is used up |
-| `no_skills` | The job description has no recognized skills |
+| `no_evidence` | No resume passage relates to the job description |
+| `unsafe_input` | The job description, or every relevant passage, contains instructions aimed at a model |
 | `rate_limited`, `timeout`, `provider_error` | The provider failed after the allowed retries |
 | `invalid_response` | The answer did not match the expected format |
 | `unsupported` | The feedback failed the checks |
