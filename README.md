@@ -35,11 +35,11 @@ RoleFit compares a resume with a job description. It calculates a match score, l
    ```
 
    If the job description has no known skills, only text similarity counts.
-3. **Retrieve:** split the resume into passages within its sections and rank them by similarity to the job description.
-4. **Analyze (optional):** send up to five passages, the job description and the screening results to Gemini, which returns structured JSON.
+3. **Retrieve:** split the resume at section headings, paragraphs, bullets and sentences into passages of up to 300 characters. Each passage keeps its section name and never spans two sections. Rank the passages by similarity to the job description.
+4. **Analyze (optional):** remove contact details and the name before splitting the resume, check the finished request again, then send up to five passages, the job description and the screening results to Gemini, which returns structured JSON.
 5. **Verify:** drop strengths whose quote or facts are not in the cited passage, and gaps that are not in the job description or match a skill in the resume.
 
-Gemini never changes the score. If it fails or its answer does not pass the checks, the standard result is shown with a note.
+Gemini never changes the score. If it fails or its answer does not pass the checks, the standard result is shown with a note. See [architecture](docs/architecture.md) for details.
 
 ## Local Setup
 
