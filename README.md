@@ -35,13 +35,37 @@ On macOS or Linux, use `.venv/bin/python` instead of `.\.venv\Scripts\python.exe
 
 Open http://127.0.0.1:8000 for the app or http://127.0.0.1:8000/docs for the API documentation.
 
-### AI feedback
+### AI feedback with Gemini
 
-1. Copy `.env.example` to `.env`.
-2. Set `GEMINI_API_KEY` to a key from [Google AI Studio](https://aistudio.google.com/apikey), and `AI_ANALYSIS_ENABLED` to `true`.
-3. Restart the app, open the workspace and tick **Add AI feedback**.
+The standard analysis needs no configuration. To add Gemini feedback:
 
-A free-tier key is enough, but Google may then store, review and learn from what you send, and its terms forbid personal information. Use fictional resumes, such as the built-in sample.
+1. Create a key in [Google AI Studio](https://aistudio.google.com/apikey). A free-tier key is enough.
+2. Copy the example settings. Git ignores `.env`, so the key stays on your computer.
+
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+3. Edit these two lines in `.env`:
+
+   ```text
+   AI_ANALYSIS_ENABLED=true
+   GEMINI_API_KEY=your-key
+   ```
+
+4. Stop the app with Ctrl+C and start it again from the project folder. `--reload` does not pick up changes to `.env`.
+5. Open http://127.0.0.1:8000/screen, click **Use sample**, tick **Add AI feedback** and click **Analyze resume**. The result is marked **NLP + AI**.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `AI_ANALYSIS_ENABLED` | `false` | Turns AI feedback on |
+| `GEMINI_API_KEY` | empty | Your key |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Model to use |
+| `AI_DAILY_LIMIT` | `20` | Analyses per day, counted again after a restart |
+
+If the checkbox is missing, AI feedback is off, the key is empty, or you opened the app from another computer. If the result is marked **NLP**, a note explains why Gemini was not used.
+
+**Use fictional resumes only.** On the free tier Google may store, review and learn from what you send, and its terms forbid personal information.
 
 ## How It Works
 
