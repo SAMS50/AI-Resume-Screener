@@ -25,7 +25,6 @@ def make_image_only_pdf() -> bytes:
 
 
 def make_resume_pdf(name: str, sections: dict[str, list[str]]) -> bytes:
-    """Lay out a resume with headings and bullet lists, as a word processor would."""
     lists = "".join(
         f"<h2>{escape(heading)}</h2><ul>"
         + "".join(f"<li>{escape(item)}</li>" for item in items)

@@ -21,7 +21,6 @@ def generate_with_retry(
     sleep: Callable[[float], None] = time.sleep,
     clock: Callable[[], float] = time.monotonic,
 ) -> str:
-    """Retry transient failures while the total time allows it."""
     deadline = clock() + policy.total_timeout
     for attempt in range(1, policy.max_attempts + 1):
         try:

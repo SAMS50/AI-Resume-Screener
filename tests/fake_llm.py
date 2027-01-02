@@ -4,8 +4,6 @@ from rolefit.llm.provider import LLMRequest
 
 
 class FakeProvider:
-    """Replies with the given outputs in order, then repeats the last one."""
-
     name = "Fake AI"
     model = "fake-1"
 

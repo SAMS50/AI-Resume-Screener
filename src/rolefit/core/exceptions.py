@@ -1,6 +1,4 @@
 class AppError(Exception):
-    """An expected failure. The message is safe to show to the user."""
-
     status_code = 400
 
 

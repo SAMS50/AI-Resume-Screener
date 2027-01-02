@@ -5,8 +5,6 @@ from collections.abc import Callable
 
 
 class SlidingWindowLimiter:
-    """Counts requests per key in memory, so counts are lost on restart."""
-
     def __init__(
         self,
         limit: int,
@@ -20,7 +18,6 @@ class SlidingWindowLimiter:
         self._next_cleanup = clock() + window_seconds
 
     def hit(self, key: str) -> int | None:
-        """Record a request, or return the seconds to wait if it is not allowed."""
         now = self._clock()
         self._remove_idle_keys(now)
         hits = self._hits.setdefault(key, deque())

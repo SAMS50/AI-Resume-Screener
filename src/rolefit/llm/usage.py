@@ -10,12 +10,10 @@ def today_utc() -> date:
 
 class DailyUsage(Protocol):
     def reserve(self) -> bool:
-        """Count one analysis, or return False when today's limit is used up."""
+        pass
 
 
 class InMemoryDailyUsage:
-    """Loses its count on restart, so it cannot protect against costs."""
-
     def __init__(self, limit: int, today: Callable[[], date] = today_utc) -> None:
         self._limit = limit
         self._today = today

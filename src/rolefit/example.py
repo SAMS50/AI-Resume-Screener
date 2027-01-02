@@ -1,5 +1,3 @@
-"""The fictional sample, and the real screening result shown on the product pages."""
-
 from dataclasses import asdict
 
 from markupsafe import Markup, escape
