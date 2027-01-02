@@ -33,7 +33,7 @@
           "Screening"
         ],
         "summary": "Screen a resume and quote related passages",
-        "description": "Send the resume either as `resume_text` or as `resume_file`, not both.\n\nThe same input always gives the same result. Nothing is stored. Passages are\ncopied from the resume and do not affect the score.",
+        "description": "Send the resume either as `resume_text` or as `resume_file`, not both.\n\nThe same input always gives the same result. Nothing is stored. Passages are copied from the resume and do not affect the score.",
         "operationId": "analyze_with_evidence_api_analyze_evidence_post",
         "requestBody": {
           "content": {
@@ -129,7 +129,7 @@
           "Screening"
         ],
         "summary": "Screen a resume and add AI feedback",
-        "description": "Works like `/api/analyze/evidence` and adds feedback written by a model.\n\nThe model receives the retrieved resume passages, the job description and the\nscreening results. Contact details and a name on the first line of the resume are\nreplaced with `[removed]` before the passages are chosen. Each strength must quote\na passage. The score, skills and summary do not depend on the model. If the AI\nfeedback fails, the response is still successful and `fallback_reason` says why.",
+        "description": "Works like `/api/analyze/evidence` and adds feedback written by a model.\n\nThe model receives the retrieved resume passages, the job description and the screening results. Contact details and a name on the first line of the resume are replaced with `[removed]` before the passages are chosen. Each strength must quote a passage. The score, skills and summary do not depend on the model. If the AI feedback fails, the response is still successful and `fallback_reason` says why.",
         "operationId": "analyze_with_ai_api_analyze_enhanced_post",
         "requestBody": {
           "content": {

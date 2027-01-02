@@ -41,6 +41,5 @@ def extract_pdf_text(data: bytes) -> str:
 
 
 def _read_page(page: pymupdf.Page) -> str:
-    """Separate the blocks of a page with blank lines, which plain extraction loses."""
     blocks = (block[4].strip() for block in page.get_text("blocks"))
     return "\n\n".join(block for block in blocks if block)

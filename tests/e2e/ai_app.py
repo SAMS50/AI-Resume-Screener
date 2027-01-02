@@ -1,5 +1,3 @@
-"""The application with a scripted AI provider, for end-to-end tests."""
-
 from rolefit.core.settings import Settings
 from rolefit.llm.provider import LLMError, LLMRequest
 from rolefit.main import create_app

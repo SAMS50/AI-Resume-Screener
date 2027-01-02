@@ -78,10 +78,6 @@ class AIAnalyzer:
         job_description: str,
         result: ScreeningResult,
     ) -> AIAnalysis:
-        """Return verified feedback, or raise AnalysisUnavailableError.
-
-        The evidence must come from `find_private_evidence`.
-        """
         started = time.perf_counter()
         outcome = "completed"
         try:
@@ -154,10 +150,6 @@ class AIAnalyzer:
 
 
 def find_private_evidence(resume_text: str, job_description: str) -> list[Evidence]:
-    """Retrieve passages from the resume without contact details or the name.
-
-    Filtering first keeps a detail from being cut in two and missed.
-    """
     name_terms = find_name_terms(resume_text, job_description)
     resume = remove_personal_details(resume_text, name_terms)
     return find_evidence(resume, job_description, top_k=PASSAGE_COUNT)

@@ -1,9 +1,3 @@
-"""Checks model output against its sources. Anything that fails is dropped.
-
-The checks compare words, not meaning, so they can reject a fair paraphrase and can
-miss a claim that reuses the quoted words in a different sense.
-"""
-
 import re
 
 from rolefit.llm.privacy import PLACEHOLDER
@@ -69,10 +63,6 @@ def has_verdict(text: str) -> bool:
 
 
 def is_plausible_comment(text: str, sources: str) -> bool:
-    """Check free text, which gives an opinion and so has no quote.
-
-    It may only name skills and numbers found in the sources, and no verdicts.
-    """
     named_skills = {
         skill
         for match in SKILL_REGEX.finditer(text)
@@ -101,7 +91,6 @@ def is_unmet_requirement(
 
 
 def _denies_or_postpones(sentence: str) -> bool:
-    """Tell whether a sentence states a lack of experience or a plan to gain it."""
     words = _raw_words(sentence.replace("not only", ""))
     if words & NEGATIONS or any(word.endswith("n't") for word in words):
         return True
@@ -144,7 +133,6 @@ def _words(text: str) -> set[str]:
 
 
 def _base_form(word: str) -> str:
-    """Reduce common inflections, so that "managed" equals "managing"."""
     if len(word) <= 3:
         return IRREGULAR_FORMS.get(word, word)
     word = IRREGULAR_FORMS.get(word, word)

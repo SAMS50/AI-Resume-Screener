@@ -6,10 +6,10 @@ PLACEHOLDER = "[removed]"
 
 CONTACT_DETAILS = re.compile(
     r"""
-    [\w.+-]+@[\w-]+(?:\.[\w-]+)+                         # email address
-    | (?:https?://|www\.)\S+                             # link
-    | \b(?:linkedin|github|gitlab)\.com/\S+              # profile without a scheme
-    | (?<![\w.])\+?\(?\d(?:[\s().-]{0,2}\d){8,14}(?!\w)  # phone number
+    [\w.+-]+@[\w-]+(?:\.[\w-]+)+
+    | (?:https?://|www\.)\S+
+    | \b(?:linkedin|github|gitlab)\.com/\S+
+    | (?<![\w.])\+?\(?\d(?:[\s().-]{0,2}\d){8,14}(?!\w)
     """,
     re.IGNORECASE | re.VERBOSE,
 )
@@ -18,11 +18,6 @@ NAME_PARTICLES = {"al", "bin", "da", "de", "del", "der", "di", "la", "van", "von
 
 
 def find_name_terms(resume_text: str, job_description: str) -> list[str]:
-    """Return the candidate's likely name and its parts, longest first.
-
-    Most resumes start with the name. If the first line shares words with the job
-    description it may be a job title, so only the full line is returned.
-    """
     first_line = resume_text.strip().split("\n", 1)[0].strip()
     if not _looks_like_name(first_line):
         return []

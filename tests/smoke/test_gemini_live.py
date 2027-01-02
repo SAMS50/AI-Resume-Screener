@@ -1,8 +1,3 @@
-"""Calls the real Gemini API with fictional resumes. Runs only when asked to.
-
-Set RUN_LIVE_AI_TESTS=1 and GEMINI_API_KEY. Each run makes two analyses.
-"""
-
 import os
 
 import pytest

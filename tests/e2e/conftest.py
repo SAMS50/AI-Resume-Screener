@@ -50,7 +50,6 @@ def _run_server(app: str) -> Iterator[str]:
 
 @pytest.fixture(scope="session")
 def base_url() -> Iterator[str]:
-    """Use E2E_BASE_URL when set, otherwise start a local server."""
     if external_url := os.environ.get("E2E_BASE_URL"):
         yield external_url.rstrip("/")
         return
@@ -66,7 +65,6 @@ def http(base_url: str) -> Iterator[httpx.Client]:
 
 @pytest.fixture(scope="session")
 def ai_http() -> Iterator[httpx.Client]:
-    """A client for a server whose AI provider is scripted."""
     with (
         _run_server("tests.e2e.ai_app:app") as url,
         httpx.Client(base_url=url, timeout=30) as client,

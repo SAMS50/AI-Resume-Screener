@@ -33,7 +33,6 @@ class Chunk:
 
 
 def chunk_text(text: str) -> list[Chunk]:
-    """Split a text into unique passages, each copied verbatim from one section."""
     chunks: dict[str, Chunk] = {}
     for passage, section in _split_passages(text.replace("\r\n", "\n")):
         for part in _split_long(passage):

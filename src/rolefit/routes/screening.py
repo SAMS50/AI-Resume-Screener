@@ -35,33 +35,43 @@ AIConsent = Annotated[
     ),
 ]
 
+EVIDENCE_DESCRIPTION = (
+    "Send the resume either as `resume_text` or as `resume_file`, not both.\n\n"
+    "The same input always gives the same result. Nothing is stored. Passages "
+    "are copied from the resume and do not affect the score."
+)
+ENHANCED_DESCRIPTION = (
+    "Works like `/api/analyze/evidence` and adds feedback written by a model.\n\n"
+    "The model receives the retrieved resume passages, the job description and "
+    "the screening results. Contact details and a name on the first line of "
+    "the resume are replaced with `[removed]` before the passages are chosen. "
+    "Each strength must quote a passage. The score, skills and summary do not "
+    "depend on the model. If the AI feedback fails, the response is still "
+    "successful and `fallback_reason` says why."
+)
 
-@router.post("/analyze/evidence", summary="Screen a resume and quote related passages")
+
+@router.post(
+    "/analyze/evidence",
+    summary="Screen a resume and quote related passages",
+    description=EVIDENCE_DESCRIPTION,
+)
 def analyze_with_evidence(submission: ValidScreeningInput) -> EvidenceScreeningResponse:
-    """Send the resume either as `resume_text` or as `resume_file`, not both.
-
-    The same input always gives the same result. Nothing is stored. Passages are
-    copied from the resume and do not affect the score.
-    """
     result = screen_resume(submission.resume, submission.job_description)
     evidence = find_evidence(submission.resume, submission.job_description)
     return EvidenceScreeningResponse(**_describe(result, evidence))
 
 
-@router.post("/analyze/enhanced", summary="Screen a resume and add AI feedback")
+@router.post(
+    "/analyze/enhanced",
+    summary="Screen a resume and add AI feedback",
+    description=ENHANCED_DESCRIPTION,
+)
 def analyze_with_ai(
     submission: ValidScreeningInput,
     ai_analyzer: AvailableAIAnalyzer,
     ai_consent: AIConsent = False,
 ) -> EnhancedScreeningResponse:
-    """Works like `/api/analyze/evidence` and adds feedback written by a model.
-
-    The model receives the retrieved resume passages, the job description and the
-    screening results. Contact details and a name on the first line of the resume are
-    replaced with `[removed]` before the passages are chosen. Each strength must quote
-    a passage. The score, skills and summary do not depend on the model. If the AI
-    feedback fails, the response is still successful and `fallback_reason` says why.
-    """
     if not ai_consent:
         raise InvalidInputError(
             "Confirm the AI feedback conditions, or use the standard analysis."

@@ -1,5 +1,3 @@
-"""Write docs/openapi.json from the application. Run after changing the API."""
-
 import json
 import sys
 from pathlib import Path

@@ -13,12 +13,6 @@ logger = logging.getLogger(LOGGER_NAME)
 
 
 class RequestContextMiddleware:
-    """Adds a request ID, logs the outcome, and turns crashes into a 500 response.
-
-    Logs hold the route pattern rather than the URL, and never the body, headers or
-    client address.
-    """
-
     def __init__(self, app: ASGIApp) -> None:
         self._app = app
 

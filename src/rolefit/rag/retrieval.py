@@ -25,7 +25,6 @@ class Evidence:
 def find_evidence(
     resume_text: str, job_description: str, top_k: int = EVIDENCE_COUNT
 ) -> list[Evidence]:
-    """Return the resume passages most similar to the job description."""
     chunks = chunk_text(resume_text)
     vectorizer = TfidfVectorizer(analyzer=_split_terms, sublinear_tf=True)
     try:

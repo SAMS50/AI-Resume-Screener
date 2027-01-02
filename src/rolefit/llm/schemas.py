@@ -35,7 +35,12 @@ class GapDraft(StrictModel):
 
 
 class FeedbackDraft(StrictModel):
-    """What the model returns. Nothing in it is trusted until it is verified."""
+    model_config = ConfigDict(
+        json_schema_extra={
+            "description": "What the model returns. "
+            "Nothing in it is trusted until it is verified."
+        }
+    )
 
     overview: str = Field(min_length=10, max_length=500)
     strengths: list[StrengthDraft] = Field(max_length=5)

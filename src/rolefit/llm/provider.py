@@ -12,8 +12,6 @@ class LLMRequest:
 
 
 class LLMError(Exception):
-    """A failed call. Holds no request or response content."""
-
     def __init__(
         self,
         reason: FailureReason,
@@ -32,4 +30,4 @@ class LLMProvider(Protocol):
     model: str
 
     def generate(self, request: LLMRequest, timeout: float) -> str:
-        """Return the model's JSON text, or raise LLMError."""
+        pass

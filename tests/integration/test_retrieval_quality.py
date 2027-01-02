@@ -1,8 +1,3 @@
-"""Measures retrieval on fictional resumes whose relevant passages are labelled.
-
-Settings were chosen on the first file only. The second was written afterwards.
-"""
-
 import json
 import unicodedata
 from collections.abc import Callable
@@ -33,7 +28,6 @@ def relevant_passages(case: dict) -> list[str]:
 
 
 def measure(cases: list[dict]) -> tuple[float, float]:
-    """Return the average recall and precision of the top three passages."""
     recalls, precisions = [], []
     for case in cases:
         relevant = relevant_passages(case)
@@ -96,16 +90,10 @@ def as_pdf(case: dict) -> str:
 
 
 def tidy(text: str) -> str:
-    """Ignore line breaks and joined letters such as "\ufb01", which PDFs can contain."""
     return " ".join(unicodedata.normalize("NFKC", text).split())
 
 
 def measure_layout(cases: list[dict], render: Callable) -> dict[str, float]:
-    """Return averages for complete resumes.
-
-    Purity is the share of retrieved words that belong to relevant passages. Sent is
-    the share of the resume that the AI provider would receive.
-    """
     totals = dict.fromkeys(("recall", "purity", "sections", "sent"), 0.0)
     for case in cases:
         resume = render(case)
